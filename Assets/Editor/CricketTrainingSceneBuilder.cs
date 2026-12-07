@@ -219,7 +219,7 @@ namespace WorldCricket.Editor
             SetReference(coordinator, "cameraDirector", cameraDirector);
             SetReference(coordinator, "audioController", audioController);
             SetReference(coordinator, "wicketKeeper", wicketKeeper);
-            SetObjectArray(coordinator, "fielders", new Object[] {
+            SetObjectArray(coordinator, "fielders", new UnityEngine.Object[] {
                 pointFielder, midOffFielder, squareLegFielder
             });
             FieldingFormationController formationController = matchSystems.AddComponent<FieldingFormationController>();
@@ -589,7 +589,7 @@ namespace WorldCricket.Editor
             return button;
         }
 
-        private static void SetReference(Object target, string propertyName, Object value)
+        private static void SetReference(UnityEngine.Object target, string propertyName, UnityEngine.Object value)
         {
             SerializedObject serialized = new SerializedObject(target);
             SerializedProperty property = serialized.FindProperty(propertyName);
@@ -622,7 +622,7 @@ namespace WorldCricket.Editor
             return fielder;
         }
 
-        private static void SetObjectArray(Object target, string propertyName, Object[] values)
+        private static void SetObjectArray(UnityEngine.Object target, string propertyName, UnityEngine.Object[] values)
         {
             SerializedObject serialized = new SerializedObject(target);
             SerializedProperty property = serialized.FindProperty(propertyName);
@@ -633,7 +633,7 @@ namespace WorldCricket.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetBool(Object target, string propertyName, bool value)
+        private static void SetBool(UnityEngine.Object target, string propertyName, bool value)
         {
             SerializedObject serialized = new SerializedObject(target);
             SerializedProperty property = serialized.FindProperty(propertyName);
@@ -642,7 +642,7 @@ namespace WorldCricket.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetFloat(Object target, string propertyName, float value)
+        private static void SetFloat(UnityEngine.Object target, string propertyName, float value)
         {
             SerializedObject serialized = new SerializedObject(target);
             SerializedProperty property = serialized.FindProperty(propertyName);
