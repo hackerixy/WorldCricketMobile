@@ -1,0 +1,75 @@
+#if UNITY_EDITOR
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace WorldCricket.Editor
+{
+    public static class CricketTrainingSceneBuilder
+    {
+        private const string ScenePath = "Assets/Scenes/CricketTrainingGround.unity";
+
+        [MenuItem("World Cricket/Build Training Ground Scene")]
+        public static void BuildTrainingScene()
+        {
+            Directory.CreateDirectory("Assets/Scenes");
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            scene.name = "CricketTrainingGround";
+
+            GameObject groundRoot = new GameObject("CC0 Cricket Ground");
+            groundRoot.AddComponent<CricketGroundSceneBootstrapper>();
+
+            GameObject cameraObject = new GameObject("Training Ground Camera");
+            Camera camera = cameraObject.AddComponent<Camera>();
+            cameraObject.AddComponent<AudioListener>();
+            camera.fieldOfView = 48f;
+            camera.nearClipPlane = 0.05f;
+            camera.farClipPlane = 250f;
+            cameraObject.transform.position = new Vector3(0f, 15f, -23f);
+            cameraObject.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.42f, 0.91f));
+
+            GameObject lightObject = new GameObject("Sun - baked style key light");
+            Light sun = lightObject.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.15f;
+            sun.shadows = LightShadows.Soft;
+            lightObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+
+            GameObject canvasObject = new GameObject("Ground Loading UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+            GameObject labelObject = new GameObject("Loading Status", typeof(RectTransform), typeof(Text));
+            labelObject.transform.SetParent(canvasObject.transform, false);
+            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+            labelRect.anchorMin = new Vector2(0.5f, 0f);
+            labelRect.anchorMax = new Vector2(0.5f, 0f);
+            labelRect.pivot = new Vector2(0.5f, 0f);
+            labelRect.anchoredPosition = new Vector2(0f, 42f);
+            labelRect.sizeDelta = new Vector2(900f, 64f);
+            Text label = labelObject.GetComponent<Text>();
+            label.text = "Loading CC0 cricket training ground…";
+            label.alignment = TextAnchor.MiddleCenter;
+            label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            label.fontSize = 28;
+            label.color = Color.white;
+
+            CricketGroundLoadingUI loadingUi = canvasObject.AddComponent<CricketGroundLoadingUI>();
+            SerializedObject serialized = new SerializedObject(loadingUi);
+            serialized.FindProperty("statusLabel").objectReferenceValue = label;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+            Debug.Log("Created Cricket Training Ground scene and added it to Build Settings.");
+        }
+    }
+}
+#endif
