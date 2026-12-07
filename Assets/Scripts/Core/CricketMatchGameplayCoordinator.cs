@@ -104,6 +104,28 @@ namespace WorldCricket
             return running != null && running.CallRun();
         }
 
+        public void SetCurrentBatter(BattingController newBatter, BattingInputController newInput)
+        {
+            if (battingInput != null)
+            {
+                battingInput.ShotContact -= NotifyBallStruck;
+                battingInput.SetIncomingBall(null);
+            }
+            if (battingController != null)
+                battingController.ShotPlayed -= OnShotPlayed;
+
+            battingController = newBatter;
+            battingInput = newInput;
+
+            if (battingInput != null)
+            {
+                battingInput.SetIncomingBall(null);
+                if (isActiveAndEnabled) battingInput.ShotContact += NotifyBallStruck;
+            }
+            if (battingController != null && isActiveAndEnabled)
+                battingController.ShotPlayed += OnShotPlayed;
+        }
+
         public bool ConfirmStumping(bool stumpsBroken)
         {
             if (!stumpsBroken || scoring == null) return false;
@@ -136,6 +158,13 @@ namespace WorldCricket
         private void OnRunCompleted()
         {
             if (scoring != null) scoring.AddBatRuns(1);
+        }
+
+        private void OnRunOut(Transform runner)
+        {
+            if (scoring != null) scoring.SetWicket(WicketKind.RunOut);
+            if (audioController != null) audioController.PlayWicket();
+            if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Fielding);
         }
 
         private void OnRunOut(Transform runner)
