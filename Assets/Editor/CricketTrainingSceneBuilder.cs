@@ -1,9 +1,14 @@
 #if UNITY_EDITOR
+using System;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -16,6 +21,7 @@ namespace WorldCricket.Editor
         [MenuItem("World Cricket/Build Training Ground Scene")]
         public static void BuildTrainingScene()
         {
+            EnsureUniversalRenderPipeline();
             Directory.CreateDirectory("Assets/Scenes");
             MatchRulesProfile rules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_T20.asset");
             MatchRulesProfile odiRules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_ODI.asset");
@@ -173,6 +179,8 @@ namespace WorldCricket.Editor
             Camera camera = cameraObject.AddComponent<Camera>();
             cameraObject.AddComponent<AudioListener>();
             camera.fieldOfView = 48f;
+            camera.allowHDR = true;
+            camera.allowMSAA = true;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.14f, 0.25f, 0.34f);
             camera.nearClipPlane = 0.05f;
@@ -187,6 +195,7 @@ namespace WorldCricket.Editor
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.75f;
             sunObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+            RenderSettings.sun = sun;
             RenderSettings.ambientLight = new Color(0.48f, 0.5f, 0.54f);
 
             CricketCameraDirector cameraDirector = cameraObject.AddComponent<CricketCameraDirector>();
@@ -310,6 +319,77 @@ namespace WorldCricket.Editor
             Debug.Log("Generated cricket practice scene with CC0 environment, static player models, batting input, bowling AI and match scoring. Verify in Unity Play Mode.");
         }
 
+        private static UniversalRenderPipelineAsset EnsureUniversalRenderPipeline()
+        {
+            const string pipelinePath = "Assets/Settings/Rendering/WorldCricket_URP.asset";
+            const string rendererPath = "Assets/Settings/Rendering/WorldCricket_URP_Renderer.asset";
+            string directory = Path.GetDirectoryName(pipelinePath);
+            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
+
+            UniversalRenderPipelineAsset pipeline =
+                AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
+            if (pipeline == null && GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset active)
+                pipeline = active;
+
+            if (pipeline == null)
+            {
+                ScriptableRendererData renderer =
+                    AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(rendererPath);
+                if (renderer == null)
+                {
+                    MethodInfo factory = typeof(UniversalRenderPipelineAsset)
+                        .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+                        .FirstOrDefault(method => method.Name == "CreateRendererAsset" &&
+                            method.GetParameters().Length == 4 &&
+                            method.GetParameters()[0].ParameterType == typeof(string));
+                    if (factory == null)
+                        throw new InvalidOperationException("URP 14 renderer asset factory was not found.");
+
+                    ParameterInfo[] parameters = factory.GetParameters();
+                    object rendererKind = Enum.Parse(parameters[1].ParameterType, "UniversalRenderer");
+                    renderer = factory.Invoke(null, new object[] {
+                        pipelinePath, rendererKind, true, "Renderer"
+                    }) as ScriptableRendererData;
+                    if (renderer == null)
+                        throw new InvalidOperationException("Could not create the URP forward renderer asset.");
+                }
+
+                pipeline = UniversalRenderPipelineAsset.Create(renderer);
+                AssetDatabase.CreateAsset(pipeline, pipelinePath);
+            }
+
+            pipeline.renderScale = 0.9f;
+            pipeline.msaaSampleCount = 2;
+            pipeline.supportsHDR = true;
+            pipeline.supportsCameraDepthTexture = true;
+            pipeline.supportsCameraOpaqueTexture = false;
+            pipeline.supportsDynamicBatching = true;
+            pipeline.useSRPBatcher = true;
+            pipeline.maxAdditionalLightsCount = 2;
+            pipeline.shadowDistance = 35f;
+            pipeline.shadowCascadeCount = 2;
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+
+            int originalQuality = QualitySettings.GetQualityLevel();
+            try
+            {
+                for (int i = 0; i < QualitySettings.names.Length; i++)
+                {
+                    QualitySettings.SetQualityLevel(i, false);
+                    QualitySettings.renderPipeline = pipeline;
+                }
+            }
+            finally
+            {
+                QualitySettings.SetQualityLevel(originalQuality, false);
+            }
+
+            EditorUtility.SetDirty(pipeline);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Configured URP 14 mobile profile: 0.9 render scale, 2x MSAA, HDR, SRP Batcher.");
+            return pipeline;
+        }
+
         private static void ConfigureProfiles(MatchRulesProfile rules, MatchRulesProfile odiRules,
             MatchRulesProfile testRules, PitchProfile pitch,
             BowlingDeliveryProfile bowling, BowlingAIProfile bowlingAI, ShotBookProfile shotBook,
@@ -422,8 +502,8 @@ namespace WorldCricket.Editor
             if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null) return material;
-            Shader shader = Shader.Find("Standard");
-            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
             material = new Material(shader);
             material.name = "Cricket Ball - Red Leather";
             material.color = new Color(0.62f, 0.035f, 0.045f, 1f);
