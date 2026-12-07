@@ -33,6 +33,15 @@ The Unity project uses the following free asset sources. Keep this file with the
 - Equipment collection: https://mint.gg/free-3d-models/collection/cricket-equipment
 - Publisher states CC0 1.0 Universal. Individual static GLBs are available for the cricket ball, bat, pads, helmet and stumps.
 
+## Optional rigged bowling animations — Unity Asset Store
+
+- Package: Cricket Bowling Animations Pack — 8 Cricket Bowling Animations.
+- Official listing: https://assetstore.unity.com/packages/3d/animations/cricket-bowling-animations-pack-8-cricket-bowling-animations-281523
+- Publisher: HK (Hamza Khan); listed free, 11 MB, Unity 2022.3.19 compatible.
+- Contents: eight bowling actions (four left-arm and four right-arm, including spin and pace variants), humanoid rig, FBX files and demo scene.
+- Licence: Standard Unity Asset Store EULA, not CC0.
+- Not bundled automatically: Asset Store downloads require the project owner's Unity account. After importing, use the included rigged bowler instead of the current static Mint bowler and wire its clips to CricketPlayerAnimator. Do not redistribute the raw package files outside the Unity project.
+
 ## Asset handling rules
 
 - Do not commit third-party binaries unless the licence and redistribution terms are verified.
