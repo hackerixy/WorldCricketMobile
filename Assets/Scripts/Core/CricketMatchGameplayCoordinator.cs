@@ -143,6 +143,8 @@ namespace WorldCricket
         {
             if (scoring == null) return false;
             bool completed = scoring.Complete(decision);
+            if (battingInput != null) battingInput.SetIncomingBall(null);
+            if (battingAI != null) battingAI.ArmDelivery(null);
             if (running != null) running.ResetRunning();
             if (wicketKeeper != null) wicketKeeper.ResetKeeper();
             if (fielders != null)
