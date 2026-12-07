@@ -7,7 +7,7 @@ namespace WorldCricket
     public enum ShotZone
     {
         Straight, LongOn, DeepMidWicket, SquareLeg, FineLeg, ThirdMan,
-        Point, CoverPoint, Cover, ExtraCover, LongOff, BackwardPoint
+        Point, BackwardPoint, CoverPoint, Cover, ExtraCover, LongOff
     }
 
     public enum BattingModifier { Grounded, Lofted, Advance, Defensive }
