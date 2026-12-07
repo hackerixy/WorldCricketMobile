@@ -39,6 +39,7 @@ namespace WorldCricket
         private readonly List<int> teamZeroInnings = new List<int>();
         private readonly List<int> teamOneInnings = new List<int>();
         private bool currentInningsRecorded;
+        private bool followOnEnforced;
 
         public event Action<MatchState> StateChanged;
         public event Action<int, int, int> ScoreChanged;
@@ -86,6 +87,7 @@ namespace WorldCricket
             Target = 0;
             PitchWear = 0f;
             currentInningsRecorded = false;
+            followOnEnforced = false;
             ResetInningsScore();
             SetState(MatchState.Toss);
         }
@@ -179,11 +181,38 @@ namespace WorldCricket
             }
 
             inningsNumber++;
-            battingTeamIndex = (inningsNumber - 1) % 2;
+            battingTeamIndex = followOnEnforced && inningsNumber == 3 ? 1 :
+                followOnEnforced && inningsNumber == 4 ? 0 : (inningsNumber - 1) % 2;
             ResetInningsScore();
             currentInningsRecorded = false;
             UpdateTargetForCurrentInnings();
             SetState(MatchState.InningsBreak);
+        }
+
+        public bool CanEnforceFollowOn()
+        {
+            if (rules == null || rules.format != MatchFormat.Test || !rules.allowFollowOn ||
+                inningsNumber != 2 || state != MatchState.InningsComplete ||
+                teamZeroInnings.Count != 1 || teamOneInnings.Count != 1) return false;
+            int firstInningsLead = teamZeroInnings[0] - teamOneInnings[0];
+            return firstInningsLead >= rules.followOnLeadRuns;
+        }
+
+        public bool EnforceFollowOn()
+        {
+            if (!CanEnforceFollowOn()) return false;
+            followOnEnforced = true;
+            return true;
+        }
+
+        public bool DeclareInnings()
+        {
+            if (rules == null || rules.format != MatchFormat.Test || !rules.allowDeclarations ||
+                state != MatchState.DeliveryReady || currentInningsRecorded) return false;
+            RecordCurrentInnings();
+            SetState(MatchState.InningsComplete);
+            InningsCompleted?.Invoke(inningsNumber);
+            return true;
         }
 
         public void CompleteMatch()
