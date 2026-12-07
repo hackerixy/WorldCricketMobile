@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 namespace WorldCricket
 {
@@ -51,6 +52,10 @@ namespace WorldCricket
 
         private bool hasBounced;
         private Vector3 previousVelocity;
+
+        public event Action<Vector3> BallLaunched;
+        public event Action<Vector3> PitchBounce;
+        public event Action<Vector3> BatImpact;
 
         public Rigidbody Body { get { return body; } }
         public float SpeedKmh { get { return body == null ? 0f : body.velocity.magnitude * 3.6f; } }
@@ -108,6 +113,7 @@ namespace WorldCricket
             body.velocity = dir * launchSpeed;
             ApplyReleaseSpin(dir);
             previousVelocity = body.velocity;
+            BallLaunched?.Invoke(origin);
         }
 
         public void LaunchFromInspector()
@@ -213,6 +219,7 @@ namespace WorldCricket
 
             body.velocity = outgoing;
             previousVelocity = outgoing;
+            PitchBounce?.Invoke(contact.point);
         }
 
         /// <summary>Applies a resolved bat strike. Exit speed is in metres per second.</summary>
@@ -226,6 +233,7 @@ namespace WorldCricket
             hasBounced = false;
             body.velocity = launch.normalized * Mathf.Max(0f, exitSpeed);
             previousVelocity = body.velocity;
+            BatImpact?.Invoke(transform.position);
         }
 
         public void Stop()
