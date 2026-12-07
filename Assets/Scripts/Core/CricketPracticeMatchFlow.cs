@@ -83,8 +83,10 @@ namespace WorldCricket
                 return false;
             if (!matchManager.ConfigureRules(rules, matchManager.Pitch)) return false;
             if (ball != null && ball.Body != null) ball.Stop();
+            if (running != null) running.ResetForNewMatch();
             SetRunButton(false);
             bool started = matchSetup.StartNewMatchWithRandomToss(0, true);
+            if (started) RefreshCurrentStriker();
             SetButton(started);
             SetStatus(started ? rules.displayName + " practice ready. Tap BOWL, then swipe to hit." :
                 "Could not start " + rules.displayName + " match.");
