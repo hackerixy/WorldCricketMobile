@@ -24,7 +24,6 @@ namespace WorldCricket
                 if (running.State == RunningState.RunOut)
                 {
                     scoring.SetWicket(WicketKind.RunOut);
-                    if (audioController != null) audioController.PlayWicket();
                     WicketHit?.Invoke(WicketKind.RunOut);
                 }
                 return;
