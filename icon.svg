@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c6842"/><stop offset="1" stop-color="#062b20"/></linearGradient>
+ <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4e6bf"/><stop offset="1" stop-color="#c99b53"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" rx="210" fill="url(#g)"/>
+<circle cx="512" cy="512" r="345" fill="none" stroke="#d7b86b" stroke-width="22" opacity=".85"/>
+<path d="M350 705 L635 310 Q660 275 694 300 L737 334 Q765 357 742 391 L457 786 Q435 816 402 792 L365 765 Q336 742 350 705Z" fill="url(#b)" stroke="#fff0ce" stroke-width="15"/>
+<path d="M404 733 L685 344" stroke="#8e6032" stroke-width="15" opacity=".65"/>
+<circle cx="700" cy="690" r="91" fill="#c81e2b" stroke="#f6d5ca" stroke-width="17"/>
+<path d="M650 620 Q710 690 650 760 M750 620 Q690 690 750 760" fill="none" stroke="#f6d5ca" stroke-width="12" opacity=".85"/>
+<path d="M250 250 L295 205 L340 250 L295 295Z" fill="#e8c76e"/>
+<text x="512" y="900" text-anchor="middle" font-family="Arial,sans-serif" font-size="76" font-weight="bold" fill="#fff4d8">WORLD CRICKET</text>
+</svg>
