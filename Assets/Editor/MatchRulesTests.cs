@@ -49,8 +49,6 @@ namespace WorldCricket.EditorTests {
    rules.oversPerInnings=oversPerInnings; rules.wicketsPerInnings=10;
    pitch=ScriptableObject.CreateInstance<PitchProfile>();
    go=new GameObject("MatchManager Test");
-   UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
-    "MatchManager: assign MatchRulesProfile and PitchProfile.");
    var manager=go.AddComponent<MatchManager>();
    var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
    typeof(MatchManager).GetField("rules",flags).SetValue(manager,rules);
