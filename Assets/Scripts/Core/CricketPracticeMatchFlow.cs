@@ -48,6 +48,18 @@ namespace WorldCricket
             if (bowlButton != null) bowlButton.onClick.RemoveListener(BowlNextDelivery);
         }
 
+        public bool DeclareCurrentInnings()
+        {
+            if (deliveryActive || matchManager == null || matchSetup == null ||
+                matchManager.Rules == null || matchManager.Rules.format != MatchFormat.Test)
+                return false;
+            if (!matchSetup.DeclareCurrentInnings()) return false;
+            SetStatus("Test innings declared — preparing the next innings.");
+            SetButton(false);
+            StartCoroutine(BeginChaseAfterBreak());
+            return true;
+        }
+
         public bool SelectMatchFormat(MatchRulesProfile rules)
         {
             if (deliveryActive || matchManager == null || matchSetup == null || rules == null)
