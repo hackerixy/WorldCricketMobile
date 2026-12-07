@@ -51,7 +51,10 @@ namespace WorldCricket
         [SerializeField] private bool enablePitchWear = true;
 
         private bool hasBounced;
+        private bool boundaryAwarded;
         private Vector3 previousVelocity;
+
+        public bool HasBouncedSinceBatImpact { get { return hasBounced; } }
 
         public event Action<Vector3> BallLaunched;
         public event Action<Vector3> PitchBounce;
@@ -104,6 +107,7 @@ namespace WorldCricket
         {
             transform.position = origin;
             hasBounced = false;
+            boundaryAwarded = false;
             body.isKinematic = false;
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
@@ -231,9 +235,17 @@ namespace WorldCricket
             Vector3 launch = flat * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle);
             body.isKinematic = false;
             hasBounced = false;
+            boundaryAwarded = false;
             body.velocity = launch.normalized * Mathf.Max(0f, exitSpeed);
             previousVelocity = body.velocity;
             BatImpact?.Invoke(transform.position);
+        }
+
+        public bool TryRegisterBoundary()
+        {
+            if (boundaryAwarded) return false;
+            boundaryAwarded = true;
+            return true;
         }
 
         public void Stop()
