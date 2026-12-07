@@ -8,7 +8,9 @@ Mobile cricket game in active Unity gameplay development, targeting iOS and Andr
 - Setup and integration notes: [Unity Foundation](Documentation/UNITY_FOUNDATION.md).
 
 ## Legacy playable prototype and iOS export
-The Godot 4.4.1 project at the repository root (`project.godot`, `scenes/`, `scripts/`) is retained as a legacy prototype. The existing **Build unsigned iOS IPA** GitHub Actions workflow exports this Godot project only. Its IPA is not a build of the Unity game.
+The Godot 4.4.1 project at the repository root (`project.godot`, `scenes/`, `scripts/`) is retained as a legacy prototype. The existing **Build unsigned iOS IPA** workflow exports this Godot project only. Its IPA is not a build of the Unity game.
+
+A separate **Build Unity iOS unsigned IPA** workflow has been added for the Unity project. It requires a valid Unity license file stored as the GitHub Actions secret `UNITY_LICENSE`; run it manually from Actions after configuring that secret.
 
 An unsigned IPA cannot be installed directly on a normal iPhone. It requires signing or a compatible sideloading workflow.
 
