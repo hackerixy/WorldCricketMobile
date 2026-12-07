@@ -267,7 +267,8 @@ namespace WorldCricket.Editor
 
         private static void ConfigureProfiles(MatchRulesProfile rules, MatchRulesProfile odiRules,
             MatchRulesProfile testRules, PitchProfile pitch,
-            BowlingDeliveryProfile bowling, BowlingAIProfile bowlingAI, ShotBookProfile shotBook)
+            BowlingDeliveryProfile bowling, BowlingAIProfile bowlingAI, ShotBookProfile shotBook,
+            FieldingUnitProfile fielding, WicketKeeperProfile keeper)
         {
             rules.format = MatchFormat.T20;
             rules.displayName = "T20";
