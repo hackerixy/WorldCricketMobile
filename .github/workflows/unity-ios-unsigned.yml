@@ -1,0 +1,79 @@
+name: Build Unity iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    name: Unity iOS export and unsigned IPA
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Unity license secret
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::Add the Unity license file as the repository Actions secret UNITY_LICENSE before running this workflow."
+            exit 1
+          fi
+
+      - name: Build Unity iOS Xcode project
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f1
+          targetPlatform: iOS
+          buildsPath: build
+          buildName: WorldCricketMobile
+
+      - name: Compile unsigned iOS app and package IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE_PROJECT="$(find build -maxdepth 5 -name 'Unity-iPhone.xcodeproj' -print -quit)"
+          if [ -z "$XCODE_PROJECT" ]; then
+            echo "::error::Unity did not produce Unity-iPhone.xcodeproj under build/."
+            find build -maxdepth 4 -type d -print || true
+            exit 1
+          fi
+
+          DERIVED_DATA="$RUNNER_TEMP/WorldCricketDerivedData"
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme Unity-iPhone \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+          APP_PATH="$DERIVED_DATA/Build/Products/Release-iphoneos/Unity-iPhone.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::Xcode build completed without the expected Unity-iPhone.app."
+            find "$DERIVED_DATA/Build/Products" -maxdepth 4 -print || true
+            exit 1
+          fi
+
+          mkdir -p ipa/Payload
+          ditto "$APP_PATH" ipa/Payload/Unity-iPhone.app
+          cd ipa
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/WorldCricketMobile-Unity-unsigned.ipa" Payload
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldCricketMobile-Unity-unsigned-IPA
+          path: WorldCricketMobile-Unity-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
