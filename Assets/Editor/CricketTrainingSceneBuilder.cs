@@ -155,10 +155,22 @@ namespace WorldCricket.Editor
             Camera camera = cameraObject.AddComponent<Camera>();
             cameraObject.AddComponent<AudioListener>();
             camera.fieldOfView = 48f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.14f, 0.25f, 0.34f);
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 250f;
             cameraObject.transform.position = broadcastAnchor.position;
             cameraObject.transform.rotation = Quaternion.LookRotation(lookTarget.position - cameraObject.transform.position);
+
+            GameObject sunObject = new GameObject("Stadium Sun Light");
+            Light sun = sunObject.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.15f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.75f;
+            sunObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+            RenderSettings.ambientLight = new Color(0.48f, 0.5f, 0.54f);
+
             CricketCameraDirector cameraDirector = cameraObject.AddComponent<CricketCameraDirector>();
             SetReference(cameraDirector, "controlledCamera", camera);
             SetReference(cameraDirector, "broadcastAnchor", broadcastAnchor);
