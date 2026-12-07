@@ -16,7 +16,7 @@ namespace WorldCricket
             boundary.isTrigger = true;
         }
 
-        private void OnTriggerEnter(Collider other)
+        private void OnTriggerExit(Collider other)
         {
             CricketBallController ball = other.GetComponentInParent<CricketBallController>();
             if (ball == null || scoring == null || !ball.TryRegisterBoundary()) return;
