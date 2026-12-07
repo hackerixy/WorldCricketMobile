@@ -147,6 +147,11 @@ namespace WorldCricket.Editor
             SetReference(battingInput, "incomingBall", ball);
             SetReference(battingInput, "contactPoint", contactPoint);
 
+            BattingInputController nonStrikerInput = nonStrikerRoot.AddComponent<BattingInputController>();
+            SetReference(nonStrikerInput, "batting", nonStrikerBatting);
+            SetReference(nonStrikerInput, "incomingBall", ball);
+            SetReference(nonStrikerInput, "contactPoint", nonStrikerContact);
+
             BowlingController bowling = bowlerRoot.AddComponent<BowlingController>();
             SetReference(bowling, "profile", bowlingProfile);
             SetReference(bowling, "releasePoint", releasePoint);
