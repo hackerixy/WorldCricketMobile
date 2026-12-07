@@ -18,11 +18,13 @@ namespace WorldCricket.Editor
         {
             Directory.CreateDirectory("Assets/Scenes");
             MatchRulesProfile rules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_T20.asset");
+            MatchRulesProfile odiRules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_ODI.asset");
+            MatchRulesProfile testRules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_Test.asset");
             PitchProfile pitchProfile = CreateAsset<PitchProfile>("Assets/Settings/Match/Pitch_HardFlat.asset");
             BowlingDeliveryProfile bowlingProfile = CreateAsset<BowlingDeliveryProfile>("Assets/Settings/Match/Bowling_Practice.asset");
             BowlingAIProfile bowlingAIProfile = CreateAsset<BowlingAIProfile>("Assets/Settings/Match/BowlingAI_Practice.asset");
             ShotBookProfile shotBook = CreateAsset<ShotBookProfile>("Assets/Settings/Match/ShotBook_Default.asset");
-            ConfigureProfiles(rules, pitchProfile, bowlingProfile, bowlingAIProfile, shotBook);
+            ConfigureProfiles(rules, odiRules, testRules, pitchProfile, bowlingProfile, bowlingAIProfile, shotBook);
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             scene.name = "CricketTrainingGround";
@@ -190,6 +192,27 @@ namespace WorldCricket.Editor
             SetReference(practiceFlow, "bowlButton", bowlButton);
             SetReference(practiceFlow, "statusText", practiceStatus);
 
+            Button t20Button = CreateButton(canvasObject.transform, "T20 Mode",
+                "T20", Vector2.zero, Vector2.zero, new Vector2(24f, -24f), new Vector2(120f, 58f), 22);
+            Button odiButton = CreateButton(canvasObject.transform, "ODI Mode",
+                "ODI", Vector2.zero, Vector2.zero, new Vector2(156f, -24f), new Vector2(120f, 58f), 22);
+            Button testButton = CreateButton(canvasObject.transform, "Test Mode",
+                "TEST", Vector2.zero, Vector2.zero, new Vector2(288f, -24f), new Vector2(120f, 58f), 22);
+            t20Button.GetComponent<RectTransform>().anchorMin = new Vector2(0f, 1f);
+            t20Button.GetComponent<RectTransform>().anchorMax = new Vector2(0f, 1f);
+            odiButton.GetComponent<RectTransform>().anchorMin = new Vector2(0f, 1f);
+            odiButton.GetComponent<RectTransform>().anchorMax = new Vector2(0f, 1f);
+            testButton.GetComponent<RectTransform>().anchorMin = new Vector2(0f, 1f);
+            testButton.GetComponent<RectTransform>().anchorMax = new Vector2(0f, 1f);
+            MatchModeSelectionController modeSelection = matchSystems.AddComponent<MatchModeSelectionController>();
+            SetReference(modeSelection, "practiceFlow", practiceFlow);
+            SetReference(modeSelection, "t20Rules", rules);
+            SetReference(modeSelection, "odiRules", odiRules);
+            SetReference(modeSelection, "testRules", testRules);
+            SetReference(modeSelection, "t20Button", t20Button);
+            SetReference(modeSelection, "odiButton", odiButton);
+            SetReference(modeSelection, "testButton", testButton);
+
             GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -197,7 +220,8 @@ namespace WorldCricket.Editor
             Debug.Log("Created playable cricket practice scene with CC0 environment, static player models, batting input, bowling AI and match scoring.");
         }
 
-        private static void ConfigureProfiles(MatchRulesProfile rules, PitchProfile pitch,
+        private static void ConfigureProfiles(MatchRulesProfile rules, MatchRulesProfile odiRules,
+            MatchRulesProfile testRules, PitchProfile pitch,
             BowlingDeliveryProfile bowling, BowlingAIProfile bowlingAI, ShotBookProfile shotBook)
         {
             rules.format = MatchFormat.T20;
@@ -209,6 +233,30 @@ namespace WorldCricket.Editor
             rules.powerplayOvers = 6;
             rules.maximumFieldersOutsideCircleDuringPowerplay = 2;
             rules.maximumFieldersOutsideCircleAfterPowerplay = 5;
+
+            odiRules.format = MatchFormat.ODI;
+            odiRules.displayName = "ODI";
+            odiRules.inningsPerTeam = 1;
+            odiRules.wicketsPerInnings = 10;
+            odiRules.oversPerInnings = 50;
+            odiRules.usePowerplay = true;
+            odiRules.powerplayOvers = 10;
+            odiRules.maximumFieldersOutsideCircleDuringPowerplay = 2;
+            odiRules.maximumFieldersOutsideCircleAfterPowerplay = 5;
+
+            testRules.format = MatchFormat.Test;
+            testRules.displayName = "Test";
+            testRules.inningsPerTeam = 2;
+            testRules.wicketsPerInnings = 10;
+            testRules.oversPerInnings = 0;
+            testRules.usePowerplay = false;
+            testRules.scheduledDays = 5;
+            testRules.sessionsPerDay = 3;
+            testRules.oversPerSession = 30;
+            testRules.allowFollowOn = true;
+            testRules.followOnLeadRuns = 200;
+            testRules.allowDeclarations = true;
+
             pitch.pitchName = "Hard and Flat";
             pitch.condition = PitchCondition.HardFlat;
             bowling.style = BowlingStyle.FastMedium;
@@ -242,6 +290,8 @@ namespace WorldCricket.Editor
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(rules);
+            EditorUtility.SetDirty(odiRules);
+            EditorUtility.SetDirty(testRules);
             EditorUtility.SetDirty(pitch);
             EditorUtility.SetDirty(bowling);
             EditorUtility.SetDirty(bowlingAI);
