@@ -62,9 +62,39 @@ namespace WorldCricket.Editor
             label.fontSize = 28;
             label.color = Color.white;
 
+            GameObject retryObject = new GameObject("Retry Download", typeof(RectTransform), typeof(Image), typeof(Button));
+            retryObject.transform.SetParent(canvasObject.transform, false);
+            RectTransform retryRect = retryObject.GetComponent<RectTransform>();
+            retryRect.anchorMin = new Vector2(0.5f, 0f);
+            retryRect.anchorMax = new Vector2(0.5f, 0f);
+            retryRect.pivot = new Vector2(0.5f, 0f);
+            retryRect.anchoredPosition = new Vector2(0f, 12f);
+            retryRect.sizeDelta = new Vector2(260f, 58f);
+            Image retryImage = retryObject.GetComponent<Image>();
+            retryImage.color = new Color(0.08f, 0.18f, 0.28f, 0.95f);
+            Button retryButton = retryObject.GetComponent<Button>();
+            retryButton.targetGraphic = retryImage;
+
+            GameObject retryTextObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            retryTextObject.transform.SetParent(retryObject.transform, false);
+            RectTransform retryTextRect = retryTextObject.GetComponent<RectTransform>();
+            retryTextRect.anchorMin = Vector2.zero;
+            retryTextRect.anchorMax = Vector2.one;
+            retryTextRect.offsetMin = Vector2.zero;
+            retryTextRect.offsetMax = Vector2.zero;
+            Text retryText = retryTextObject.GetComponent<Text>();
+            retryText.text = "RETRY DOWNLOAD";
+            retryText.alignment = TextAnchor.MiddleCenter;
+            retryText.font = label.font;
+            retryText.fontSize = 22;
+            retryText.color = Color.white;
+            retryText.raycastTarget = false;
+            retryObject.SetActive(false);
+
             CricketGroundLoadingUI loadingUi = canvasObject.AddComponent<CricketGroundLoadingUI>();
             SerializedObject serialized = new SerializedObject(loadingUi);
             serialized.FindProperty("statusLabel").objectReferenceValue = label;
+            serialized.FindProperty("retryButton").objectReferenceValue = retryButton;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
