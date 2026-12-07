@@ -114,6 +114,13 @@ namespace WorldCricket
             return true;
         }
 
+        public bool CancelDelivery()
+        {
+            if (state != MatchState.BallInPlay) return false;
+            SetState(MatchState.DeliveryReady);
+            return true;
+        }
+
         public void RegisterPitchImpact(Vector3 impactPoint, float intensity = 1f)
         {
             if (rules == null) return;
