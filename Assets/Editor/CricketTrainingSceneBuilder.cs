@@ -81,6 +81,7 @@ namespace WorldCricket.Editor
 
             GameObject nonStrikerRoot = new GameObject("NonStriker Gameplay Root");
             nonStrikerRoot.transform.position = new Vector3(0.5f, 0f, 8f);
+            nonStrikerRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             BattingController nonStrikerBatting = nonStrikerRoot.AddComponent<BattingController>();
             CricketPlayerAnimator nonStrikerAnimator = nonStrikerRoot.AddComponent<CricketPlayerAnimator>();
             SetReference(nonStrikerBatting, "shotBook", shotBook);
