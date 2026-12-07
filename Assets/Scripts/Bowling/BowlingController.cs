@@ -37,7 +37,7 @@ namespace WorldCricket
             target += transform.forward * UnityEngine.Random.Range(-spread, spread);
             target += transform.forward * UnityEngine.Random.Range(-lengthVariation, lengthVariation);
 
-            Vector3 direction = (target - releasePoint.position).normalized;
+            Vector3 direction = (target - releaseOrigin).normalized;
             if (direction.sqrMagnitude < 0.001f) return false;
 
             ball.ConfigureBowling(profile.swing, profile.swingAmount, profile.spin,
