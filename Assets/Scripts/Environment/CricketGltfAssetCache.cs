@@ -49,7 +49,7 @@ namespace WorldCricket
                 try
                 {
                     byte[] cached = File.ReadAllBytes(cachePath);
-                    if (cached.Length > 0 && cached.Length <= MaximumAssetBytes) return cached;
+                    if (cached.Length <= MaximumAssetBytes && IsGlb(cached)) return cached;
                 }
                 catch (IOException) { }
                 File.Delete(cachePath);
@@ -59,7 +59,7 @@ namespace WorldCricket
             {
                 TextAsset bundled = Resources.Load<TextAsset>(resourceKey);
                 if (bundled != null && bundled.bytes != null &&
-                    bundled.bytes.Length > 0 && bundled.bytes.Length <= MaximumAssetBytes)
+                    bundled.bytes.Length <= MaximumAssetBytes && IsGlb(bundled.bytes))
                 {
                     byte[] bundledBytes = bundled.bytes;
                     SaveCache(directory, cachePath, bundledBytes);
@@ -83,8 +83,8 @@ namespace WorldCricket
                     throw new IOException("Asset download failed (" + request.responseCode + "): " + request.error);
 
                 byte[] data = request.downloadHandler.data;
-                if (data == null || data.Length == 0 || data.Length > MaximumAssetBytes)
-                    throw new InvalidDataException("Downloaded GLB is empty or exceeds the 80 MB asset limit.");
+                if (data == null || data.Length > MaximumAssetBytes || !IsGlb(data))
+                    throw new InvalidDataException("Downloaded asset is not a valid GLB or exceeds the 80 MB asset limit.");
 
                 SaveCache(directory, cachePath, data);
                 progress?.Invoke(1f);
@@ -99,6 +99,13 @@ namespace WorldCricket
             File.WriteAllBytes(temporaryPath, data);
             if (File.Exists(cachePath)) File.Delete(cachePath);
             File.Move(temporaryPath, cachePath);
+        }
+
+        private static bool IsGlb(byte[] data)
+        {
+            return data != null && data.Length >= 12 &&
+                   data[0] == 0x67 && data[1] == 0x6c &&
+                   data[2] == 0x54 && data[3] == 0x46;
         }
 
         private static string Hash(string value)
