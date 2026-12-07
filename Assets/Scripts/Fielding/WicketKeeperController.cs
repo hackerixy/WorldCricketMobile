@@ -17,11 +17,13 @@ namespace WorldCricket
 
         private CricketBallController trackedBall;
         private bool resolved;
+        private bool stumpingOpportunityRaised;
 
         public void TrackDelivery(CricketBallController ball)
         {
             trackedBall = ball;
             resolved = false;
+            stumpingOpportunityRaised = false;
         }
 
         private void LateUpdate()
@@ -50,13 +52,17 @@ namespace WorldCricket
 
             if (stumps != null && Vector3.Distance(stumps.position, ballPos) <= reach &&
                 ballPos.y <= profile.takeHeight && trackedBall.SpeedKmh / 3.6f <= 12f)
+            {
+                stumpingOpportunityRaised = true;
                 StumpingOpportunity?.Invoke(trackedBall);
+            }
         }
 
         public void ResetKeeper()
         {
             trackedBall = null;
             resolved = false;
+            stumpingOpportunityRaised = false;
         }
     }
 }
