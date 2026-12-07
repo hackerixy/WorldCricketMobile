@@ -42,7 +42,7 @@ All five sounds below are CC0 1.0, commercial-use friendly, no attribution requi
 - Wooden bat impact (0.55 s): https://sfxmint.com/dl/wooden-baseball-bat-hit-01.mp3 — generic baseball bat contact used as a temporary cricket bat-hit sound.
 - Ball bounce (0.95 s): https://sfxmint.com/dl/impact-bounce-09.mp3 — tennis-ball bounce used as a temporary leather-ball bounce sound.
 
-The Unity iOS workflow downloads these into `Assets/Resources/CricketAudio`. `CricketAudioController` plays the ambience loop, bat contact, pitch bounce, boundary cheer and wicket/catch applause. Replace the two generic impact clips with recorded cricket-specific foley before production release.
+The Unity iOS workflow downloads these into `Assets/Resources/CricketAudio`. `CricketAudioController` plays the ambience loop, bat contact, pitch bounce, boundary cheer and wicket/catch applause. SFXMint notes that the MP3 crowd loop can have a short restart gap; replace it with the WAV loop for a seamless final release. Replace the two generic impact clips with recorded cricket-specific foley before production release.
 
 ## Optional rigged bowling animations — Unity Asset Store
 
