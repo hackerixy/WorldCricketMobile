@@ -30,6 +30,11 @@ namespace WorldCricket
             shotResolved = false;
         }
 
+        public void SetContactPoint(Transform point)
+        {
+            contactPoint = point;
+        }
+
         public void SetModifier(BattingModifier modifier)
         {
             selectedModifier = modifier;
