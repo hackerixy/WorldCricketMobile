@@ -5,7 +5,7 @@ Mobile cricket game in active Unity gameplay development, targeting iOS and Andr
 ## Current development target
 - Unity **2022.3.62f1** project under `Assets/`, `Packages/` and `ProjectSettings/`.
 - Gameplay foundation includes match rules/state, pitch wear and ball physics, batting timing and swipe input, bowling line/length, fielder pursuit, wicketkeeping, running between wickets, boundary scoring, umpire decisions, match scoring, a runtime score HUD, camera director, audio hooks and animator bridges.
-- A generated practice scene now offers T20, ODI and Test rules, with bowling AI, swipe batting, pitch bounce, stump dismissals, boundary scoring, umpire decisions, a score HUD and a BOWL NEXT BALL control.
+- A generated practice scene now offers T20, ODI and Test rules, with bowling AI, swipe batting, pitch bounce, stump dismissals, boundary scoring, umpire decisions, a score HUD, BOWL NEXT BALL control and DRIVE/LOFT/ADVANCE/DEFEND shot buttons.
 - The scene loads a free CC0 cricket ground, pavilion and static CC0 batsman, bowler, wicketkeeper and umpire figures. Assets are bundled by the iOS CI workflow or downloaded and cached locally for editor runs.
 - Setup and integration notes: [Unity Foundation](Documentation/UNITY_FOUNDATION.md) and [Third-party Asset Licences](Documentation/THIRD_PARTY_ASSETS.md).
 - In Unity, run **World Cricket → Build Training Ground Scene** to generate the scene and add it to Build Settings.
