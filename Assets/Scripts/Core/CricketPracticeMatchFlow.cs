@@ -228,6 +228,8 @@ namespace WorldCricket
             }
             else if (nextInningsStarted)
             {
+                if (running != null) running.ResetForNewMatch();
+                RefreshCurrentStriker();
                 SetStatus(enforceFollowOn ? "Follow-on enforced — tap BOWL for the next delivery." :
                     "Next innings started — tap BOWL for the next delivery.");
                 SetButton(true);
