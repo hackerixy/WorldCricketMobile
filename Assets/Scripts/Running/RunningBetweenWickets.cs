@@ -26,6 +26,13 @@ namespace WorldCricket
         public event Action<Transform> RunOut;
         public RunningState State { get; private set; }
         public int CompletedRuns { get; private set; }
+        public int RunsOnCurrentDelivery { get; private set; }
+
+        public void BeginDelivery()
+        {
+            ResetRunning();
+            RunsOnCurrentDelivery = 0;
+        }
 
         private Vector3 strikerTarget;
         private Vector3 nonStrikerTarget;
@@ -38,6 +45,8 @@ namespace WorldCricket
 
             strikerTarget = nonStrikerCrease.position;
             nonStrikerTarget = strikerCrease.position;
+            striker.velocity = Vector3.zero;
+            nonStriker.velocity = Vector3.zero;
             running = true;
             State = RunningState.Running;
             return true;
@@ -55,8 +64,11 @@ namespace WorldCricket
             {
                 running = false;
                 CompletedRuns++;
+                RunsOnCurrentDelivery++;
+                striker.velocity = Vector3.zero;
+                nonStriker.velocity = Vector3.zero;
                 State = RunningState.Completed;
-                RunsCompleted?.Invoke(CompletedRuns);
+                RunsCompleted?.Invoke(RunsOnCurrentDelivery);
                 SwapEnds();
             }
         }
@@ -69,6 +81,8 @@ namespace WorldCricket
             if (target == null || Vector3.Distance(runner.position, target.position) > creaseRadius)
             {
                 running = false;
+                striker.velocity = Vector3.zero;
+                nonStriker.velocity = Vector3.zero;
                 State = RunningState.RunOut;
                 RunOut?.Invoke(runner);
             }
@@ -79,8 +93,12 @@ namespace WorldCricket
 
         private static void MoveRunner(Runner runner, Vector3 target)
         {
-            Vector3 next = Vector3.MoveTowards(runner.player.position, target, runner.speed * Time.deltaTime);
-            runner.player.position = next;
+            Vector3 offset = target - runner.player.position;
+            Vector3 desiredVelocity = offset.sqrMagnitude < 0.0001f ? Vector3.zero :
+                offset.normalized * runner.speed;
+            runner.velocity = Vector3.MoveTowards(
+                runner.velocity, desiredVelocity, runner.acceleration * Time.deltaTime);
+            runner.player.position += runner.velocity * Time.deltaTime;
         }
 
         private void SwapEnds()
@@ -96,6 +114,8 @@ namespace WorldCricket
         public void ResetRunning()
         {
             running = false;
+            striker.velocity = Vector3.zero;
+            nonStriker.velocity = Vector3.zero;
             State = RunningState.Idle;
         }
     }
