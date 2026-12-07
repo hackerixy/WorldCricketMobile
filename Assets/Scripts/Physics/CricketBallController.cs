@@ -223,6 +223,7 @@ namespace WorldCricket
             float angle = Mathf.Clamp(loftAngleDegrees, -5f, 75f) * Mathf.Deg2Rad;
             Vector3 launch = flat * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle);
             body.isKinematic = false;
+            hasBounced = false;
             body.velocity = launch.normalized * Mathf.Max(0f, exitSpeed);
             previousVelocity = body.velocity;
         }
