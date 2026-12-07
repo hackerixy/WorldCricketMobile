@@ -290,7 +290,8 @@ namespace WorldCricket
             List<int> own = battingTeamIndex == 0 ? teamZeroInnings : teamOneInnings;
             List<int> opposition = battingTeamIndex == 0 ? teamOneInnings : teamZeroInnings;
             Target = 0;
-            if (own.Count < opposition.Count)
+            int finalInnings = Mathf.Max(1, rules.inningsPerTeam) * 2;
+            if (inningsNumber == finalInnings && own.Count < opposition.Count)
                 Target = Mathf.Max(1, Sum(opposition) - Sum(own) + 1);
             TargetChanged?.Invoke(Target);
         }
