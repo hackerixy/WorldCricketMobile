@@ -53,7 +53,7 @@ namespace WorldCricket.Editor
             labelRect.anchorMin = new Vector2(0.5f, 0f);
             labelRect.anchorMax = new Vector2(0.5f, 0f);
             labelRect.pivot = new Vector2(0.5f, 0f);
-            labelRect.anchoredPosition = new Vector2(0f, 42f);
+            labelRect.anchoredPosition = new Vector2(0f, 78f);
             labelRect.sizeDelta = new Vector2(900f, 64f);
             Text label = labelObject.GetComponent<Text>();
             label.text = "Loading CC0 cricket training ground…";
