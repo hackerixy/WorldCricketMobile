@@ -1,18 +1,20 @@
 # World Cricket Mobile
 
-Unity 3D cricket prototype targeting iOS and Android. This is a starter foundation, not yet a complete Real Cricket-scale game.
+Unity 3D mobile cricket prototype for iOS and Android.
 
-## Included
-- Runtime-generated 3D practice ground
-- Touch/editor batting input and ball physics
-- Basic innings score, wickets and overs
-- Unity project manifest and iOS build workflow
+## Current repository contents
+- Runtime-generated 3D practice pitch and ground
+- Touch/editor batting input, ball physics and basic score HUD
+- Innings scoring model with runs, wickets and overs
+- International team directory (20 national teams)
+- Match format settings (T20, ODI, Test), player profile model and local career-save model
+- Basic Unity test source and iOS Xcode export workflow
 
-## Open
-Open the repository root in Unity Hub using Unity 2022.3 LTS. Open or create a scene, add `CricketGameBootstrap` to an empty GameObject, and press Play.
+## Open in Unity
+Use Unity 2022.3.62f1. Open the repository root in Unity Hub and press Play in an empty scene; `CricketGameBootstrap` automatically creates the prototype match scene at runtime.
 
 ## iOS build
-The `Build iOS (unsigned)` GitHub Actions workflow requires a macOS runner and Unity license secrets: `UNITY_LICENSE`, `UNITY_EMAIL`, and `UNITY_PASSWORD`. It exports an unsigned Xcode project. IPA packaging/installability depends on the Xcode toolchain; Apple signing is not included.
+The GitHub Actions workflow exports an unsigned Xcode project using a macOS runner. Configure `UNITY_LICENSE`, `UNITY_EMAIL`, and `UNITY_PASSWORD` repository secrets. The workflow artifact is an Xcode project, not a guaranteed installable IPA. Apple signing is not configured.
 
-## Roadmap / not implemented yet
-Online multiplayer, international team assets/likenesses, player animation and AI, tournaments, career mode, production stadiums and polished broadcast presentation are future work.
+## Honest development status
+This is an early playable prototype foundation, not a finished commercial cricket game. Real player/stadium art, animation, bowling controls, AI fielding, complete batting/bowling mechanics, commentary, sound, online matchmaking/multiplayer, tournaments, career UI, leaderboards, backend services, device testing and release optimization remain to be implemented. Team names are data only; no official licenses or likeness rights are included.
