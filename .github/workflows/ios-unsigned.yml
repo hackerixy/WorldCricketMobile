@@ -3,6 +3,11 @@ name: Build unsigned iOS IPA
 on:
   push:
     branches: [main]
+    paths:
+      - 'project.godot'
+      - 'export_presets.cfg'
+      - 'scripts/**'
+      - 'addons/**'
   workflow_dispatch:
 
 # Do not cancel an in-progress macOS build when another commit is pushed.
