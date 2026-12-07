@@ -233,7 +233,7 @@ namespace WorldCricket.Editor
             SetReference(formationController, "matchManager", matchManager);
             SetReference(formationController, "pitchCentre", pitchRoot.transform);
             SetReference(formationController, "wicketKeeper", wicketKeeper);
-            SetObjectArray(formationController, "fielders", new Object[] {
+            SetObjectArray(formationController, "fielders", new UnityEngine.Object[] {
                 pointFielder, midOffFielder, squareLegFielder
             });
             SetReference(coordinator, "fieldingFormation", formationController);
