@@ -62,6 +62,7 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 - BoundaryScoringController awards four after a bounce and six on the full.
 - MatchHudController provides a runtime score overlay; CricketCameraDirector supplies anchor-based broadcast/action views; CricketAudioController consumes ball events.
 - MatchManager tracks toss choice, innings totals, final-innings chase targets, Test follow-on choice, declarations and a scheduled-overs draw limit.
+- MatchSetupController provides menu-facing match start, toss, innings transition and declaration calls.
 - DRS, complete MCC-law adjudication, run-out stump/crease sensor integration, authored animation clips/rigs, final broadcast presentation, networking, and a calibrated Test session/over-rate system remain outstanding.
 
 ## Phase 1 setup
