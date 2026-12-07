@@ -30,11 +30,14 @@ namespace WorldCricket
             if (speedSquared < 0.01f) return;
 
             float timeToContact = -Vector3.Dot(relative, velocity) / speedSquared;
-            if (timeToContact < 0f || timeToContact > profile.reactionWindow) return;
+            float reactionWindow = profile.reactionWindow *
+                Mathf.Lerp(0.5f, 1.25f, profile.reactionSkill);
+            if (timeToContact < 0f || timeToContact > reactionWindow) return;
             Vector3 closest = relative + velocity * timeToContact;
             if (closest.magnitude > profile.contactRadius) return;
 
             attemptedThisDelivery = true;
+            if (Random.value > profile.reactionSkill) return;
             Vector2 aim = ChooseAim();
             BattingModifier modifier = ChooseModifier();
             float timingError = -timeToContact;
