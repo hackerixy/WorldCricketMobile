@@ -143,9 +143,13 @@ namespace WorldCricket
         private IEnumerator BeginChaseAfterBreak()
         {
             yield return new WaitForSeconds(2f);
-            if (matchSetup != null && matchSetup.StartNextInnings(false))
+            bool enforceFollowOn = matchManager != null && matchManager.Rules != null &&
+                matchManager.Rules.format == MatchFormat.Test &&
+                matchManager.Rules.allowFollowOn && matchManager.CanEnforceFollowOn();
+            if (matchSetup != null && matchSetup.StartNextInnings(enforceFollowOn))
             {
-                SetStatus("Chase started — tap BOWL for the next delivery.");
+                SetStatus(enforceFollowOn ? "Follow-on enforced — tap BOWL for the next delivery." :
+                    "Next innings started — tap BOWL for the next delivery.");
                 SetButton(true);
             }
             else
