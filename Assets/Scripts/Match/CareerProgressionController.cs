@@ -39,7 +39,7 @@ namespace WorldCricket
             int playerRuns = playerTeamIndex == 0 ?
                 matchManager.TeamZeroTotal : matchManager.TeamOneTotal;
             save.totalRuns += Mathf.Max(0, playerRuns);
-            save.highestTeamTotal = Mathf.Max(save.highestTeamTotal, playerRuns);
+            save.highestScore = Mathf.Max(save.highestScore, playerRuns);
             SaveGame.Store(save);
         }
     }
