@@ -14,13 +14,14 @@ The repository currently targets **Unity 2022.3.62f1**. Keep this baseline until
 - Development builds: profiler connection and script debugging only for internal builds
 
 ## URP baseline
-Create the URP asset and renderer asset using the editor version actually installed:
-- SRP Batcher and GPU instancing enabled
-- MSAA 2x baseline; benchmark 4x on high-end devices
-- Render scale 0.85–1.0; evaluate dynamic resolution after profiling
-- One important real-time shadow caster; bake static stadium lighting
-- Reserve real-time lights for key floodlights
+The project now includes URP **14.0.12** for Unity 2022.3.62f1. The editor scene builder creates a forward renderer and pipeline asset automatically:
+- SRP Batcher and dynamic batching enabled
+- MSAA 2x, HDR enabled, render scale 0.9
+- Main shadow distance 35 m with two cascades
+- Two additional per-object lights maximum
+- One directional stadium sun; bake static stadium lighting in production
 - Avoid expensive full-screen post-processing on low-end devices
+These are initial settings, not device-profiled results.
 
 ## Performance budgets
 60 FPS means 16.67 ms per frame. Initial profiling targets:
@@ -35,10 +36,10 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 
 ## Free cricket environment integration
 - The Unity project installs glTFast 6.7.1 from OpenUPM for Unity 2022.3-compatible runtime glTF loading.
-- CricketGroundSceneBootstrapper loads the CC0 Cricket Ground and Pavilion starter scene from 3DAssets.dev over HTTPS at runtime.
+- CricketGroundSceneBootstrapper loads the CC0 Cricket Ground and Pavilion starter scene from bundled Resources first, then persistent cache, then HTTPS fallback.
 - Run World Cricket > Build Training Ground Scene in the Unity Editor to generate the training-ground scene and add it to Build Settings.
 - The remote starter scene is a compact illustrative club training ground (20 m × 20 m), not an international-scale oval or a production stadium. It is a first real cricket-specific art integration; the full match venue and rigged players remain separate work.
-- CricketGltfAssetCache prefers bundled Resources, then uses Application.persistentDataPath cache, and only then downloads from HTTPS (80 MB per-asset limit, 45-second timeout). The generated scene includes a retry button for the ground download.
+- CricketGltfAssetCache prefers bundled Resources, then uses Application.persistentDataPath cache, and only then downloads from HTTPS (80 MB per-asset limit, 45-second timeout). The Unity iOS workflow downloads the GLBs and CC0 audio before the build, so the generated app loads them offline. The generated scene includes a retry button for the ground download.
 
 ## Stadium and crowd rendering
 - Near-camera players: skinned meshes, high-quality materials, LOD0/LOD1.
@@ -67,10 +68,11 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 - UmpireRulesEngine and DeliveryScoringController provide a first-pass delivery decision and single-result scoring bridge.
 - CricketMatchGameplayCoordinator wires delivery start/release, batting contact, fielder reactions, running, keeper events and scoring.
 - BoundaryScoringController awards four after a bounce and six on the full.
-- MatchHudController provides a runtime score overlay; CricketCameraDirector supplies anchor-based broadcast/action views; CricketAudioController consumes ball events.
+- MatchHudController provides a runtime score overlay; CricketCameraDirector supplies anchor-based broadcast/action views; CricketAudioController plays CC0 crowd ambience and event-driven bat, bounce, boundary and wicket cues.
+- CricketPracticeMatchFlow wires the T20/ODI/Test mode selector, bowl button, batting modifiers, umpire decision, innings transitions and Test declarations into the generated practice scene.
 - MatchManager tracks toss choice, innings totals, final-innings chase targets, Test follow-on choice, declarations and a scheduled-overs draw limit.
 - MatchSetupController provides menu-facing match start, toss, innings transition and declaration calls.
-- DRS, complete MCC-law adjudication, run-out stump/crease sensor integration, authored animation clips/rigs, final broadcast presentation, networking, and a calibrated Test session/over-rate system remain outstanding.
+- DRS, complete MCC-law adjudication, run-out stump/crease sensor integration, authored animation clips/rigs, running-between-wickets scene integration, final broadcast presentation, networking, and a calibrated Test session/over-rate system remain outstanding.
 
 ## Phase 1 setup
 1. Create MatchRules_T20, MatchRules_ODI and MatchRules_Test assets from Create > World Cricket > Match Rules.
@@ -85,7 +87,7 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 10. Add ShotBookProfile assets, BattingController and BattingInputController to the batter; assign the ball and bat contact point. Swipe/tap input is evaluated against predicted contact time.
 11. Add CricketMatchGameplayCoordinator and assign scoring, bowling, batting input, runners, keeper, fielders and ball. Use BeginDelivery(), ReleaseDelivery(), CallRun(), and CompleteDelivery() to drive the delivery lifecycle.
 12. Add a trigger collider around the boundary with BoundaryScoringController, and assign DeliveryScoringController. Add MatchHudController to a scene object and assign MatchManager. Add CricketCameraDirector to the gameplay camera and assign view anchors. Add CricketAudioController to an audio object and assign audio sources/clips.
-13. Install dependencies through Packages/manifest.json, then run World Cricket > Build Training Ground Scene. The generated scene loads the CC0 cricket ground over HTTPS using glTFast.
+13. Install dependencies through Packages/manifest.json, then run World Cricket > Build Training Ground Scene. The builder creates the URP 14 asset/renderer, match profiles, lighting and integrated practice scene. The generated scene loads bundled CC0 GLBs/audio when available, with HTTPS fallback for the environment.
 
 ## Known scope
 The repository still contains an older prototype bootstrap and legacy CricketMatch script. They are not yet wired to this new manager. Replace the prototype scene and migrate UI/gameplay flow in a controlled follow-up so there are no two competing match authorities. Edit-mode regression tests have been added for limited-overs chases, no-ball legality and Test follow-on batting order. They have not yet been run in the Unity Test Runner. The new gameplay scripts and generated practice scene have not yet been compiled in a Unity Editor or device-tested. Static player meshes are visual-only; fielders can move as whole models but do not yet have rigged running/catching animations, and the wicketkeeper glove tracking is gameplay-only. Bowling targets, umpire checks, keeper reactions and fielder pursuit are initial gameplay approximations and require scene-scale calibration, animation integration and playtesting. Test match timing currently uses a scheduled legal-ball budget, not a complete over-rate, weather, interval or session stoppage simulation. The existing iOS unsigned workflow is for the legacy Godot project, not this Unity project.
