@@ -521,7 +521,7 @@ namespace WorldCricket.Editor
             SetFormationSlot(positions.GetArrayElementAtIndex(0), FieldingPosition.Point, -0.4f, 0.2f, false);
             SetFormationSlot(positions.GetArrayElementAtIndex(1), FieldingPosition.MidOff, 0.4f, 0.2f, false);
             SetFormationSlot(positions.GetArrayElementAtIndex(2), FieldingPosition.SquareLeg, 0.7f, -0.5f, true);
-            SetFormationSlot(positions.GetArrayElementAtIndex(3), FieldingPosition.WicketKeeper, 0f, 0.8f, false);
+            SetFormationSlot(positions.GetArrayElementAtIndex(3), FieldingPosition.WicketKeeper, 0f, 0.47f, false);
             formationSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             SerializedObject serialized = new SerializedObject(shotBook);
