@@ -95,6 +95,21 @@ namespace WorldCricket.Editor
             SetReference(ball, "pitchWearMap", wearMap);
             SetReference(ball, "matchManager", matchManager);
 
+            GameObject audioObject = new GameObject("Cricket Match Audio");
+            AudioSource effectsSource = audioObject.AddComponent<AudioSource>();
+            effectsSource.playOnAwake = false;
+            effectsSource.spatialBlend = 0f;
+            effectsSource.volume = 0.9f;
+            AudioSource crowdSource = audioObject.AddComponent<AudioSource>();
+            crowdSource.playOnAwake = false;
+            crowdSource.spatialBlend = 0f;
+            crowdSource.loop = true;
+            crowdSource.volume = 0.24f;
+            CricketAudioController audioController = audioObject.AddComponent<CricketAudioController>();
+            SetReference(audioController, "ball", ball);
+            SetReference(audioController, "effectsSource", effectsSource);
+            SetReference(audioController, "crowdSource", crowdSource);
+
             BattingInputController battingInput = batterRoot.AddComponent<BattingInputController>();
             SetReference(battingInput, "batting", batting);
             SetReference(battingInput, "incomingBall", ball);
@@ -120,6 +135,7 @@ namespace WorldCricket.Editor
             wicketCollider.size = new Vector3(0.25f, 0.72f, 0.08f);
             CricketWicketSensor wicketSensor = wicketObject.AddComponent<CricketWicketSensor>();
             SetReference(wicketSensor, "scoring", scoring);
+            SetReference(wicketSensor, "audioController", audioController);
 
             GameObject keeperRoot = new GameObject("Wicketkeeper Gameplay Root");
             keeperRoot.transform.position = new Vector3(0f, 0f, -4.2f);
@@ -144,6 +160,7 @@ namespace WorldCricket.Editor
             boundaryCollider.size = new Vector3(18f, 100f, 18f);
             BoundaryScoringController boundary = boundaryObject.AddComponent<BoundaryScoringController>();
             SetReference(boundary, "scoring", scoring);
+            SetReference(boundary, "audioController", audioController);
 
             GameObject cameraAnchors = new GameObject("Broadcast Camera Anchors");
             Transform broadcastAnchor = CreateAnchor(cameraAnchors.transform, "Broadcast", new Vector3(0f, 12f, -20f));
@@ -188,6 +205,7 @@ namespace WorldCricket.Editor
             SetReference(coordinator, "matchBall", ball);
             SetReference(coordinator, "battingController", batting);
             SetReference(coordinator, "cameraDirector", cameraDirector);
+            SetReference(coordinator, "audioController", audioController);
             SetReference(coordinator, "wicketKeeper", wicketKeeper);
             SetObjectArray(coordinator, "fielders", new Object[] {
                 pointFielder, midOffFielder, squareLegFielder
