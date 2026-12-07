@@ -9,6 +9,11 @@ namespace WorldCricket
         [SerializeField] private CricketMatchGameplayCoordinator coordinator;
         [SerializeField] private BattingController opposingBatter;
 
+        public void SetOpposingBatter(BattingController batter)
+        {
+            opposingBatter = batter;
+        }
+
         public bool BowlNextDelivery()
         {
             if (profile == null || coordinator == null) return false;
