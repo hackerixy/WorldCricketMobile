@@ -22,6 +22,7 @@ namespace WorldCricket.Editor
             GameObject groundRoot = new GameObject("CC0 Cricket Ground");
             groundRoot.AddComponent<CricketGroundSceneBootstrapper>();
             groundRoot.AddComponent<CricketStaticCharacterShowcase>();
+            groundRoot.AddComponent<MobilePerformanceBootstrap>();
 
             GameObject cameraObject = new GameObject("Training Ground Camera");
             Camera camera = cameraObject.AddComponent<Camera>();
