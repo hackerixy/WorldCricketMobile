@@ -18,6 +18,7 @@ namespace WorldCricket
 
         private void OnEnable()
         {
+            if (battingInput != null) battingInput.ShotContact += NotifyBallStruck;
             if (running != null)
             {
                 running.RunCompleted += OnRunCompleted;
@@ -35,6 +36,7 @@ namespace WorldCricket
 
         private void OnDisable()
         {
+            if (battingInput != null) battingInput.ShotContact -= NotifyBallStruck;
             if (running != null)
             {
                 running.RunCompleted -= OnRunCompleted;
