@@ -17,62 +17,62 @@ jobs:
         with:
           lfs: true
 
-      - name: Validate Unity Personal secrets
+      - name: Validate Unity account secrets
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           set -euo pipefail
-          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::Missing repository Actions secret: $name"
-              exit 1
-            fi
-          done
+          test -n "$UNITY_EMAIL" || { echo "::error::Missing UNITY_EMAIL Actions secret"; exit 1; }
+          test -n "$UNITY_PASSWORD" || { echo "::error::Missing UNITY_PASSWORD Actions secret"; exit 1; }
+
+      - name: Install current GameCI CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/game-ci/cli/main/install.sh | sh
+          echo "$HOME/.game-ci/bin" >> "$GITHUB_PATH"
 
       - name: Download free CC0 cricket assets
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p Assets/Resources/CricketAssets
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://cdn.3dassets.dev/assets/31359/v1/model.glb" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://cdn.3dassets.dev/assets/31359/v1/model.glb" \\
             -o Assets/Resources/CricketAssets/ground.bytes
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://cdn.mint.gg/owned-artifacts/141880e40c38c195afbdc8359dc620b2e2509c8801a9f5c6efce3d1fd606051a" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://cdn.mint.gg/owned-artifacts/141880e40c38c195afbdc8359dc620b2e2509c8801a9f5c6efce3d1fd606051a" \\
             -o Assets/Resources/CricketAssets/batsman.bytes
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://cdn.mint.gg/owned-artifacts/d3f8dbbff7bb5a2b4946d453fedf0881f926d89472c3ec51f0df016fa11de6e5" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://cdn.mint.gg/owned-artifacts/d3f8dbbff7bb5a2b4946d453fedf0881f926d89472c3ec51f0df016fa11de6e5" \\
             -o Assets/Resources/CricketAssets/bowler.bytes
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://cdn.mint.gg/owned-artifacts/af4f607832bbf9668572be3136e3c1d324d3d9220bd9828a2c9a9af2f379dcdc" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://cdn.mint.gg/owned-artifacts/af4f607832bbf9668572be3136e3c1d324d3d9220bd9828a2c9a9af2f379dcdc" \\
             -o Assets/Resources/CricketAssets/wicketkeeper.bytes
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://cdn.mint.gg/owned-artifacts/33afbec3b3903ae161ae74dcec450c8b2371a055ce164aee385ffa5256a8f433" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://cdn.mint.gg/owned-artifacts/33afbec3b3903ae161ae74dcec450c8b2371a055ce164aee385ffa5256a8f433" \\
             -o Assets/Resources/CricketAssets/umpire.bytes
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://cdn.mint.gg/owned-artifacts/f8f6283957d5f734fdc84ab9ebd9c46961d15e2f64e1cfba06ff6e372af5b0e3" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://cdn.mint.gg/owned-artifacts/f8f6283957d5f734fdc84ab9ebd9c46961d15e2f64e1cfba06ff6e372af5b0e3" \\
             -o Assets/Resources/CricketAssets/player.bytes
           mkdir -p Assets/Resources/CricketAudio
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://sfxmint.com/dl/stadium-crowd-03.mp3" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://sfxmint.com/dl/stadium-crowd-03.mp3" \\
             -o Assets/Resources/CricketAudio/crowd_loop.mp3
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://sfxmint.com/dl/stadium-crowd-02.mp3" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://sfxmint.com/dl/stadium-crowd-02.mp3" \\
             -o Assets/Resources/CricketAudio/crowd_cheer.mp3
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://sfxmint.com/dl/stadium-crowd-05.mp3" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://sfxmint.com/dl/stadium-crowd-05.mp3" \\
             -o Assets/Resources/CricketAudio/crowd_applause.mp3
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://sfxmint.com/dl/wooden-baseball-bat-hit-01.mp3" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://sfxmint.com/dl/wooden-baseball-bat-hit-01.mp3" \\
             -o Assets/Resources/CricketAudio/bat_hit.mp3
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://sfxmint.com/dl/impact-bounce-09.mp3" \
+          curl -fL --retry 3 --retry-delay 2 \\
+            "https://sfxmint.com/dl/impact-bounce-09.mp3" \\
             -o Assets/Resources/CricketAudio/ball_bounce.mp3
-          for sound in Assets/Resources/CricketAudio/*.mp3; do
-            test -s "$sound"
-          done
+          for sound in Assets/Resources/CricketAudio/*.mp3; do test -s "$sound"; done
           for asset in Assets/Resources/CricketAssets/*.bytes; do
             test -s "$asset"
             magic="$(head -c 4 "$asset")"
@@ -83,31 +83,28 @@ jobs:
           done
 
       - name: Run Unity edit-mode regression tests
-        uses: game-ci/unity-test-runner@v4
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          projectPath: .
-          unityVersion: 2022.3.62f1
-          testMode: EditMode
-          artifactsPath: artifacts/unity-tests
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          game-ci test . --docker --test-platforms editmode \\
+            --unity-email "$UNITY_EMAIL" \\
+            --unity-password "$UNITY_PASSWORD"
 
       - name: Export Unity iOS Xcode project
-        uses: game-ci/unity-builder@v4
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          projectPath: .
-          unityVersion: 2022.3.62f1
-          targetPlatform: iOS
-          buildsPath: build
-          buildName: WorldCricketMobile
-          buildMethod: WorldCricket.Editor.WorldCricketBuild.PerformBuild
+        run: |
+          set -euo pipefail
+          game-ci build . \\
+            --target-platform iOS \\
+            --builds-path build \\
+            --build-name WorldCricketMobile \\
+            --build-method WorldCricket.Editor.WorldCricketBuild.PerformBuild \\
+            --unity-email "$UNITY_EMAIL" \\
+            --unity-password "$UNITY_PASSWORD"
 
       - name: Upload generated Xcode project
         uses: actions/upload-artifact@v4
