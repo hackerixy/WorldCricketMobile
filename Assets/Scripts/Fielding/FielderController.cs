@@ -20,21 +20,20 @@ namespace WorldCricket
         private CricketBallController trackedBall;
         private Vector3 destination;
         private bool pursuing;
+        private bool catchAttempted;
+        private bool agentConfigured;
 
         private void Awake()
         {
             if (agent == null) agent = GetComponent<NavMeshAgent>();
-            if (agent != null && profile != null)
-            {
-                agent.speed = profile.runSpeed;
-                agent.acceleration = profile.acceleration;
-                agent.stoppingDistance = profile.stoppingDistance;
-            }
+            ConfigureAgent();
         }
 
         public void ReactToBall(CricketBallController ball)
         {
             if (ball == null || ball.Body == null || profile == null) return;
+            ConfigureAgent();
+            catchAttempted = false;
             trackedBall = ball;
             destination = PredictLandingPoint(ball.Body.position, ball.Body.velocity);
             pursuing = true;
@@ -45,6 +44,7 @@ namespace WorldCricket
 
         private void Update()
         {
+            ConfigureAgent();
             if (!pursuing || trackedBall == null || profile == null) return;
             if (trackedBall.Body == null) { ResetPursuit(); return; }
 
@@ -68,14 +68,27 @@ namespace WorldCricket
                 return;
             }
 
-            if (distance <= profile.catchRadius && ballPosition.y > groundHeight + 0.15f &&
-                ballSpeed <= profile.maximumCatchSpeed &&
-                UnityEngine.Random.value <= profile.catchingSkill)
+            if (!catchAttempted && distance <= profile.catchRadius &&
+                ballPosition.y > groundHeight + 0.15f &&
+                ballSpeed <= profile.maximumCatchSpeed)
             {
-                trackedBall.Stop();
-                CatchCompleted?.Invoke(this, trackedBall);
-                ResetPursuit();
+                catchAttempted = true;
+                if (UnityEngine.Random.value <= profile.catchingSkill)
+                {
+                    trackedBall.Stop();
+                    CatchCompleted?.Invoke(this, trackedBall);
+                    ResetPursuit();
+                }
             }
+        }
+
+        private void ConfigureAgent()
+        {
+            if (agentConfigured || agent == null || profile == null) return;
+            agent.speed = profile.runSpeed;
+            agent.acceleration = profile.acceleration;
+            agent.stoppingDistance = profile.stoppingDistance;
+            agentConfigured = true;
         }
 
         public void ResetPursuit()
