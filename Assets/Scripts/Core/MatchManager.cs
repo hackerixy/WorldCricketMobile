@@ -37,6 +37,7 @@ namespace WorldCricket
         [SerializeField] private MatchState state = MatchState.Uninitialized;
         [SerializeField] private int inningsNumber = 1;
         [SerializeField] private int battingTeamIndex;
+        [SerializeField] private int firstBattingTeamIndex;
         [SerializeField] private int runs;
         [SerializeField] private int wickets;
         [SerializeField] private int legalBalls;
@@ -63,6 +64,7 @@ namespace WorldCricket
         public PitchProfile Pitch { get { return pitch; } }
         public int InningsNumber { get { return inningsNumber; } }
         public int BattingTeamIndex { get { return battingTeamIndex; } }
+        public int FirstBattingTeamIndex { get { return firstBattingTeamIndex; } }
         public int Runs { get { return runs; } }
         public int Wickets { get { return wickets; } }
         public int LegalBalls { get { return legalBalls; } }
@@ -96,6 +98,7 @@ namespace WorldCricket
             teamOneInnings.Clear();
             inningsNumber = 1;
             battingTeamIndex = 0;
+            firstBattingTeamIndex = 0;
             Target = 0;
             totalMatchLegalBalls = 0;
             PitchWear = 0f;
@@ -105,9 +108,19 @@ namespace WorldCricket
             SetState(MatchState.Toss);
         }
 
+        public bool SetTossDecision(int tossWinnerTeamIndex, bool electToBat)
+        {
+            if (state != MatchState.Toss || tossWinnerTeamIndex < 0 || tossWinnerTeamIndex > 1)
+                return false;
+            firstBattingTeamIndex = electToBat ? tossWinnerTeamIndex : 1 - tossWinnerTeamIndex;
+            battingTeamIndex = firstBattingTeamIndex;
+            return true;
+        }
+
         public void StartFirstInnings()
         {
             if (state != MatchState.Toss && state != MatchState.InningsBreak) return;
+            if (inningsNumber == 1) battingTeamIndex = firstBattingTeamIndex;
             ResetInningsScore();
             currentInningsRecorded = false;
             SetState(MatchState.DeliveryReady);
@@ -213,8 +226,9 @@ namespace WorldCricket
             }
 
             inningsNumber++;
-            battingTeamIndex = followOnEnforced && inningsNumber == 3 ? 1 :
-                followOnEnforced && inningsNumber == 4 ? 0 : (inningsNumber - 1) % 2;
+            battingTeamIndex = followOnEnforced && inningsNumber == 3 ?
+                1 - firstBattingTeamIndex :
+                (inningsNumber - 1) % 2 == 0 ? firstBattingTeamIndex : 1 - firstBattingTeamIndex;
             ResetInningsScore();
             currentInningsRecorded = false;
             UpdateTargetForCurrentInnings();
@@ -226,7 +240,9 @@ namespace WorldCricket
             if (rules == null || rules.format != MatchFormat.Test || !rules.allowFollowOn ||
                 inningsNumber != 2 || state != MatchState.InningsComplete ||
                 teamZeroInnings.Count != 1 || teamOneInnings.Count != 1) return false;
-            int firstInningsLead = teamZeroInnings[0] - teamOneInnings[0];
+            int firstInningsLead = firstBattingTeamIndex == 0 ?
+                teamZeroInnings[0] - teamOneInnings[0] :
+                teamOneInnings[0] - teamZeroInnings[0];
             return firstInningsLead >= rules.followOnLeadRuns;
         }
 
@@ -318,7 +334,8 @@ namespace WorldCricket
         {
             if (rules == null || rules.sessionsPerDay <= 0 || rules.oversPerSession <= 0) return 1;
             int ballsPerDay = rules.sessionsPerDay * rules.oversPerSession * 6;
-            return Mathf.Max(1, totalMatchLegalBalls / Mathf.Max(1, ballsPerDay) + 1);
+            int day = Mathf.Max(1, totalMatchLegalBalls / Mathf.Max(1, ballsPerDay) + 1);
+            return rules.scheduledDays > 0 ? Mathf.Min(rules.scheduledDays, day) : day;
         }
 
         private int GetTestSession()
