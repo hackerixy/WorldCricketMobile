@@ -13,12 +13,18 @@ namespace WorldCricket
         [SerializeField] private Button t20Button;
         [SerializeField] private Button odiButton;
         [SerializeField] private Button testButton;
+        [SerializeField] private Button declareButton;
 
         private void OnEnable()
         {
             if (t20Button != null) t20Button.onClick.AddListener(SelectT20);
             if (odiButton != null) odiButton.onClick.AddListener(SelectODI);
             if (testButton != null) testButton.onClick.AddListener(SelectTest);
+            if (declareButton != null)
+            {
+                declareButton.onClick.AddListener(DeclareInnings);
+                declareButton.gameObject.SetActive(false);
+            }
         }
 
         private void OnDisable()
@@ -26,11 +32,31 @@ namespace WorldCricket
             if (t20Button != null) t20Button.onClick.RemoveListener(SelectT20);
             if (odiButton != null) odiButton.onClick.RemoveListener(SelectODI);
             if (testButton != null) testButton.onClick.RemoveListener(SelectTest);
+            if (declareButton != null) declareButton.onClick.RemoveListener(DeclareInnings);
         }
 
-        public void SelectT20() { Select(t20Rules); }
-        public void SelectODI() { Select(odiRules); }
-        public void SelectTest() { Select(testRules); }
+        public void SelectT20()
+        {
+            if (declareButton != null) declareButton.gameObject.SetActive(false);
+            Select(t20Rules);
+        }
+
+        public void SelectODI()
+        {
+            if (declareButton != null) declareButton.gameObject.SetActive(false);
+            Select(odiRules);
+        }
+
+        public void SelectTest()
+        {
+            if (declareButton != null) declareButton.gameObject.SetActive(true);
+            Select(testRules);
+        }
+
+        public void DeclareInnings()
+        {
+            if (practiceFlow != null) practiceFlow.DeclareCurrentInnings();
+        }
 
         private void Select(MatchRulesProfile rules)
         {
