@@ -92,6 +92,7 @@ namespace WorldCricket.Editor
             SetReference(bowling, "profile", bowlingProfile);
             SetReference(bowling, "releasePoint", releasePoint);
             SetReference(bowling, "batterReference", batterRoot.transform);
+            SetFloat(bowling, "pitchLengthScale", 0.5f);
             BowlingAIController bowlingAI = bowlerRoot.AddComponent<BowlingAIController>();
             SetReference(bowlingAI, "profile", bowlingAIProfile);
             SetReference(bowlingAI, "opposingBatter", batting);
