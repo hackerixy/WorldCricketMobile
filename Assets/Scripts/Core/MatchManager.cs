@@ -47,12 +47,14 @@ namespace WorldCricket
         private readonly List<int> teamOneInnings = new List<int>();
         private bool currentInningsRecorded;
         private bool followOnEnforced;
+        private int totalMatchLegalBalls;
 
         public event Action<MatchState> StateChanged;
         public event Action<int, int, int> ScoreChanged;
         public event Action<DeliveryResult> DeliveryCompleted;
         public event Action<int> InningsCompleted;
         public event Action<int> TargetChanged;
+        public event Action<int, int, int> TestClockChanged;
         public event Action<int> MatchResult; // 0/1 winner, -1 tie
         public event Action MatchCompleted;
 
@@ -70,6 +72,9 @@ namespace WorldCricket
         public int BallsInOver { get { return legalBalls % 6; } }
         public string OversText { get { return CompletedOvers + "." + BallsInOver; } }
         public int Target { get; private set; }
+        public int TotalMatchLegalBalls { get { return totalMatchLegalBalls; } }
+        public int TestDay { get { return GetTestDay(); } }
+        public int TestSession { get { return GetTestSession(); } }
         public int RunsRequired { get { return Target > 0 ? Mathf.Max(0, Target - runs) : 0; } }
         public int TeamZeroTotal { get { return Sum(teamZeroInnings); } }
         public int TeamOneTotal { get { return Sum(teamOneInnings); } }
@@ -92,6 +97,7 @@ namespace WorldCricket
             inningsNumber = 1;
             battingTeamIndex = 0;
             Target = 0;
+            totalMatchLegalBalls = 0;
             PitchWear = 0f;
             currentInningsRecorded = false;
             followOnEnforced = false;
@@ -157,7 +163,12 @@ namespace WorldCricket
             runs += deliveryRuns;
             if (IsDismissalValid(result.kind, result.wicket))
                 wickets = Mathf.Min(rules.wicketsPerInnings, wickets + 1);
-            if (result.IsLegal) legalBalls++;
+            if (result.IsLegal)
+            {
+                legalBalls++;
+                totalMatchLegalBalls++;
+                PublishTestClock();
+            }
 
             DeliveryCompleted?.Invoke(result);
             ScoreChanged?.Invoke(runs, wickets, legalBalls);
@@ -167,6 +178,13 @@ namespace WorldCricket
             {
                 RecordCurrentInnings();
                 CompleteMatchWithResult(battingTeamIndex);
+                return true;
+            }
+
+            if (IsTestTimeExpired())
+            {
+                RecordCurrentInnings();
+                CompleteMatchWithResult(-2); // Draw, distinct from a tied match (-1).
                 return true;
             }
 
@@ -285,6 +303,37 @@ namespace WorldCricket
             SetState(MatchState.MatchComplete);
             MatchResult?.Invoke(winner);
             MatchCompleted?.Invoke();
+        }
+
+        private bool IsTestTimeExpired()
+        {
+            if (rules == null || rules.format != MatchFormat.Test ||
+                rules.scheduledDays <= 0 || rules.sessionsPerDay <= 0 || rules.oversPerSession <= 0)
+                return false;
+            int maximumBalls = rules.scheduledDays * rules.sessionsPerDay * rules.oversPerSession * 6;
+            return totalMatchLegalBalls >= maximumBalls;
+        }
+
+        private int GetTestDay()
+        {
+            if (rules == null || rules.sessionsPerDay <= 0 || rules.oversPerSession <= 0) return 1;
+            int ballsPerDay = rules.sessionsPerDay * rules.oversPerSession * 6;
+            return Mathf.Max(1, totalMatchLegalBalls / Mathf.Max(1, ballsPerDay) + 1);
+        }
+
+        private int GetTestSession()
+        {
+            if (rules == null || rules.oversPerSession <= 0) return 1;
+            int ballsPerSession = rules.oversPerSession * 6;
+            return (totalMatchLegalBalls / Mathf.Max(1, ballsPerSession)) %
+                   Mathf.Max(1, rules.sessionsPerDay) + 1;
+        }
+
+        private void PublishTestClock()
+        {
+            if (rules == null || rules.format != MatchFormat.Test) return;
+            TestClockChanged?.Invoke(TestDay, TestSession,
+                (totalMatchLegalBalls / 6) % Mathf.Max(1, rules.oversPerSession));
         }
 
         private static int Sum(List<int> values)
