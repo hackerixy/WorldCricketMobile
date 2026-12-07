@@ -413,7 +413,16 @@ namespace WorldCricket.Editor
                         throw new InvalidOperationException("Could not create the URP forward renderer asset.");
                 }
 
-                pipeline = UniversalRenderPipelineAsset.Create(renderer);
+                MethodInfo createPipeline = typeof(UniversalRenderPipelineAsset)
+                    .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+                    .FirstOrDefault(method => method.Name == "Create" &&
+                        method.GetParameters().Length == 1 &&
+                        method.GetParameters()[0].ParameterType.IsAssignableFrom(renderer.GetType()));
+                if (createPipeline == null)
+                    throw new InvalidOperationException("URP pipeline asset factory was not found.");
+                pipeline = createPipeline.Invoke(null, new object[] { renderer }) as UniversalRenderPipelineAsset;
+                if (pipeline == null)
+                    throw new InvalidOperationException("Could not create the URP pipeline asset.");
                 AssetDatabase.CreateAsset(pipeline, pipelinePath);
             }
 
