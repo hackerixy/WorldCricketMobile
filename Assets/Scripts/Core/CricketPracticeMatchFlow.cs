@@ -26,6 +26,7 @@ namespace WorldCricket
         private bool firstBounceRecorded;
         private Vector3 firstBouncePosition;
         private float deliveryStartedAt;
+        private int wicketsBeforeDelivery;
 
         private void OnEnable()
         {
@@ -100,6 +101,7 @@ namespace WorldCricket
                 matchManager.State != MatchState.DeliveryReady || bowlingAI == null) return;
 
             firstBounceRecorded = false;
+            wicketsBeforeDelivery = matchManager.Wickets;
             if (!bowlingAI.BowlNextDelivery())
             {
                 SetStatus("Delivery could not start. Check bowler, ball and release-point references.");
@@ -193,6 +195,12 @@ namespace WorldCricket
                 SetStatus("Could not complete delivery. Check the scoring and match references.");
                 SetButton(false);
                 return;
+            }
+
+            if (matchManager.Wickets > wicketsBeforeDelivery && running != null)
+            {
+                running.ResetPositionsToCreases();
+                RefreshCurrentStriker();
             }
 
             if (matchManager.State == MatchState.MatchComplete)
