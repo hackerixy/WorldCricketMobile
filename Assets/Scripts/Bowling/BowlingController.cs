@@ -14,6 +14,7 @@ namespace WorldCricket
         [SerializeField] private Transform batterReference;
         [SerializeField, Range(0f, 0.5f)] private float accuracySpreadMetres = 0.18f;
         [SerializeField, Range(0f, 1f)] private float lengthVariation = 0.08f;
+        [SerializeField, Range(0.25f, 1f)] private float pitchLengthScale = 1f;
 
         public event Action<BowlingLine, BowlingLength, float> DeliveryReleased;
 
@@ -55,10 +56,10 @@ namespace WorldCricket
                 line == BowlingLine.LegStump ? 0.11f :
                 line == BowlingLine.WideOff ? -0.48f : 0.48f;
 
-            float distance = length == BowlingLength.Yorker ? 0.45f :
+            float distance = (length == BowlingLength.Yorker ? 0.45f :
                 length == BowlingLength.Full ? 1.65f :
                 length == BowlingLength.Good ? 4.8f :
-                length == BowlingLength.Short ? 7.2f : 8.4f;
+                length == BowlingLength.Short ? 7.2f : 8.4f) * pitchLengthScale;
 
             Vector3 towardBowler = -transform.forward;
             target += transform.right * lateral;
