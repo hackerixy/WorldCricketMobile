@@ -217,6 +217,22 @@ namespace WorldCricket.Editor
             SetReference(modeSelection, "odiButton", odiButton);
             SetReference(modeSelection, "testButton", testButton);
 
+            Button groundedButton = CreateButton(canvasObject.transform, "Grounded Shot",
+                "DRIVE", Vector2.zero, Vector2.zero, new Vector2(24f, 24f), new Vector2(120f, 58f), 20);
+            Button loftedButton = CreateButton(canvasObject.transform, "Lofted Shot",
+                "LOFT", Vector2.zero, Vector2.zero, new Vector2(156f, 24f), new Vector2(120f, 58f), 20);
+            Button advanceButton = CreateButton(canvasObject.transform, "Advance Shot",
+                "ADVANCE", Vector2.zero, Vector2.zero, new Vector2(288f, 24f), new Vector2(120f, 58f), 18);
+            Button defensiveButton = CreateButton(canvasObject.transform, "Defensive Shot",
+                "DEFEND", Vector2.zero, Vector2.zero, new Vector2(420f, 24f), new Vector2(120f, 58f), 18);
+            BattingModifierSelectionController modifierSelection =
+                matchSystems.AddComponent<BattingModifierSelectionController>();
+            SetReference(modifierSelection, "battingInput", battingInput);
+            SetReference(modifierSelection, "groundedButton", groundedButton);
+            SetReference(modifierSelection, "loftedButton", loftedButton);
+            SetReference(modifierSelection, "advanceButton", advanceButton);
+            SetReference(modifierSelection, "defensiveButton", defensiveButton);
+
             GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
