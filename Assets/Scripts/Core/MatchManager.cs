@@ -74,6 +74,7 @@ namespace WorldCricket
         public int BallsInOver { get { return legalBalls % 6; } }
         public string OversText { get { return CompletedOvers + "." + BallsInOver; } }
         public int Target { get; private set; }
+        public int ResultCode { get; private set; } = -3; // -3 pending, -2 draw, -1 tie, 0/1 winner.
         public int TotalMatchLegalBalls { get { return totalMatchLegalBalls; } }
         public int TestDay { get { return GetTestDay(); } }
         public int TestSession { get { return GetTestSession(); } }
@@ -100,6 +101,7 @@ namespace WorldCricket
             battingTeamIndex = 0;
             firstBattingTeamIndex = 0;
             Target = 0;
+            ResultCode = -3;
             totalMatchLegalBalls = 0;
             PitchWear = 0f;
             currentInningsRecorded = false;
@@ -282,6 +284,8 @@ namespace WorldCricket
         public void CompleteMatch()
         {
             if (state == MatchState.MatchComplete) return;
+            if (state != MatchState.Toss && state != MatchState.Uninitialized)
+                RecordCurrentInnings();
             int result = TeamZeroTotal == TeamOneTotal ? -1 :
                 TeamZeroTotal > TeamOneTotal ? 0 : 1;
             CompleteMatchWithResult(result);
@@ -333,6 +337,7 @@ namespace WorldCricket
         {
             if (state == MatchState.MatchComplete) return;
             Target = 0;
+            ResultCode = winner;
             SetState(MatchState.MatchComplete);
             MatchResult?.Invoke(winner);
             MatchCompleted?.Invoke();
