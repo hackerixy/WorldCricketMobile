@@ -100,7 +100,11 @@ namespace WorldCricket
         {
             deliveryActive = false;
             UmpireDecision decision = UmpireDecision.PlayOn;
-            if (umpire != null && releasePoint != null && batterReference != null)
+            if (ball != null && ball.WasHitByBat)
+            {
+                decision = UmpireDecision.PlayOn;
+            }
+            else if (umpire != null && releasePoint != null && batterReference != null)
             {
                 Vector3 bouncePoint = firstBounceRecorded ? firstBouncePosition : batterReference.position;
                 bool bouncedBeforeCrease = firstBounceRecorded &&
