@@ -22,7 +22,7 @@ namespace WorldCricket.Editor
         public static void BuildTrainingScene()
         {
             UniversalRenderPipelineAsset urpAsset = EnsureUniversalRenderPipeline();
-            Directory.CreateDirectory("Assets/Scenes");
+            EnsureFolder("Assets/Scenes");
             MatchRulesProfile rules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_T20.asset");
             MatchRulesProfile odiRules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_ODI.asset");
             MatchRulesProfile testRules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_Test.asset");
@@ -334,7 +334,7 @@ namespace WorldCricket.Editor
             const string pipelinePath = "Assets/Settings/Rendering/WorldCricket_URP.asset";
             const string rendererPath = "Assets/Settings/Rendering/WorldCricket_URP_Renderer.asset";
             string directory = Path.GetDirectoryName(pipelinePath);
-            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
+            EnsureFolder(directory);
 
             UniversalRenderPipelineAsset pipeline =
                 AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
@@ -509,7 +509,7 @@ namespace WorldCricket.Editor
         {
             const string path = "Assets/Settings/Materials/CricketBall.mat";
             string directory = Path.GetDirectoryName(path);
-            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
+            EnsureFolder(directory);
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null) return material;
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
@@ -521,10 +521,24 @@ namespace WorldCricket.Editor
             return material;
         }
 
+        private static void EnsureFolder(string folder)
+        {
+            if (string.IsNullOrWhiteSpace(folder)) return;
+            string[] segments = folder.Replace('\\\\', '/').Split('/');
+            string current = segments[0];
+            for (int i = 1; i < segments.Length; i++)
+            {
+                string next = current + "/" + segments[i];
+                if (!AssetDatabase.IsValidFolder(next))
+                    AssetDatabase.CreateFolder(current, segments[i]);
+                current = next;
+            }
+        }
+
         private static T CreateAsset<T>(string path) where T : ScriptableObject
         {
             string directory = Path.GetDirectoryName(path);
-            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
+            EnsureFolder(directory);
             T asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (asset == null)
             {
