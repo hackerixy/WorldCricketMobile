@@ -13,6 +13,10 @@ namespace WorldCricket
         [SerializeField] private WicketKeeperController wicketKeeper;
         [SerializeField] private FielderController[] fielders;
         [SerializeField] private CricketBallController matchBall;
+        [SerializeField] private BattingController battingController;
+        [SerializeField] private CricketPlayerAnimator batterAnimator;
+        [SerializeField] private CricketPlayerAnimator bowlerAnimator;
+        [SerializeField] private CricketPlayerAnimator wicketKeeperAnimator;
         [SerializeField] private CricketCameraDirector cameraDirector;
         [SerializeField] private CricketAudioController audioController;
 
@@ -21,6 +25,8 @@ namespace WorldCricket
         private void OnEnable()
         {
             if (battingInput != null) battingInput.ShotContact += NotifyBallStruck;
+            if (battingController != null) battingController.ShotPlayed += OnShotPlayed;
+            if (bowling != null) bowling.DeliveryReleased += OnBowlingDelivery;
             if (running != null)
             {
                 running.RunCompleted += OnRunCompleted;
@@ -39,6 +45,8 @@ namespace WorldCricket
         private void OnDisable()
         {
             if (battingInput != null) battingInput.ShotContact -= NotifyBallStruck;
+            if (battingController != null) battingController.ShotPlayed -= OnShotPlayed;
+            if (bowling != null) bowling.DeliveryReleased -= OnBowlingDelivery;
             if (running != null)
             {
                 running.RunCompleted -= OnRunCompleted;
@@ -106,6 +114,16 @@ namespace WorldCricket
             return completed;
         }
 
+        private void OnShotPlayed(ShotZone zone, TimingResult timing)
+        {
+            if (batterAnimator != null) batterAnimator.PlayShot(zone, timing);
+        }
+
+        private void OnBowlingDelivery(BowlingLine line, BowlingLength length, float speed)
+        {
+            if (bowlerAnimator != null) bowlerAnimator.PlayBowl(speed);
+        }
+
         private void OnRunCompleted()
         {
             if (scoring != null) scoring.AddBatRuns(1);
@@ -121,6 +139,7 @@ namespace WorldCricket
             if (ball != null && ball.WasHitByBat && scoring != null)
                 scoring.SetWicket(WicketKind.Caught);
             if (audioController != null) audioController.PlayCatch();
+            if (wicketKeeperAnimator != null) wicketKeeperAnimator.PlayCatch();
             if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Fielding);
         }
 
@@ -134,6 +153,8 @@ namespace WorldCricket
             if (ball != null && ball.WasHitByBat && scoring != null)
                 scoring.SetWicket(WicketKind.Caught);
             if (audioController != null) audioController.PlayCatch();
+            CricketPlayerAnimator animator = fielder != null ? fielder.GetComponent<CricketPlayerAnimator>() : null;
+            if (animator != null) animator.PlayCatch();
             if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Fielding);
         }
     }
