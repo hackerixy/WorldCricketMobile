@@ -98,7 +98,16 @@ namespace WorldCricket
                 offset.normalized * runner.speed;
             runner.velocity = Vector3.MoveTowards(
                 runner.velocity, desiredVelocity, runner.acceleration * Time.deltaTime);
-            runner.player.position += runner.velocity * Time.deltaTime;
+            float step = runner.velocity.magnitude * Time.deltaTime;
+            if (offset.magnitude <= step)
+            {
+                runner.player.position = target;
+                runner.velocity = Vector3.zero;
+            }
+            else
+            {
+                runner.player.position += runner.velocity * Time.deltaTime;
+            }
         }
 
         private void SwapEnds()
