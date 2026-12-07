@@ -87,7 +87,7 @@ namespace WorldCricket
         {
             if (rules == null || pitch == null)
             {
-                Debug.LogError("MatchManager: assign MatchRulesProfile and PitchProfile.", this);
+                Debug.LogWarning("MatchManager disabled: assign MatchRulesProfile and PitchProfile.", this);
                 enabled = false;
             }
         }
