@@ -1,29 +1,47 @@
+#if UNITY_EDITOR
 using System.IO;
+using System.Linq;
 using UnityEditor;
-using UnityEditor.SceneManagement;
+using UnityEditor.Build.Reporting;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-namespace WorldCricket {
- public static class WorldCricketBuild {
-  public static void PerformBuild() {
-   const string scenePath = "Assets/Scenes/Main.unity";
-   Directory.CreateDirectory("Assets/Scenes");
-   var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-   var root = new GameObject("World Cricket Runtime");
-   root.AddComponent<CricketGameBootstrap>();
-   EditorSceneManager.SaveScene(scene, scenePath);
-   EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(scenePath, true) };
-   Directory.CreateDirectory("build/iOS");
-   var options = new BuildPlayerOptions {
-    scenes = new[] { scenePath },
-    locationPathName = "build/iOS",
-    target = BuildTarget.iOS,
-    options = BuildOptions.None
-   };
-   var report = BuildPipeline.BuildPlayer(options);
-   if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
-    throw new System.Exception("iOS build failed: " + report.summary.result + " / " + report.summary.totalErrors + " errors");
-  }
- }
+namespace WorldCricket.Editor
+{
+    public static class WorldCricketBuild
+    {
+        public static void PerformBuild()
+        {
+            CricketTrainingSceneBuilder.BuildTrainingScene();
+
+            PlayerSettings.productName = "World Cricket Mobile";
+            PlayerSettings.applicationIdentifier = "com.hackerixy.worldcricketmobile";
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.targetFrameRate = 60;
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
+            PlayerSettings.iOS.appleEnableAutomaticSigning = false;
+
+            string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled)
+                .Select(scene => scene.path).ToArray();
+            if (scenes.Length == 0)
+                throw new BuildFailedException("No enabled World Cricket scenes were generated.");
+
+            const string outputPath = "build/iOS/WorldCricketMobile";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            BuildPlayerOptions options = new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = outputPath,
+                target = BuildTarget.iOS,
+                options = BuildOptions.None
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new BuildFailedException("World Cricket iOS export failed: " + report.summary.result +
+                    " (" + report.summary.totalErrors + " errors)");
+
+            Debug.Log("World Cricket iOS Xcode project exported to " + outputPath);
+        }
+    }
 }
+#endif
