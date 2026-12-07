@@ -29,6 +29,7 @@ namespace WorldCricket
                 return false;
 
             Vector3 releaseOrigin = releasePoint.position + transform.right * profile.releaseLateralOffset;
+            releaseOrigin.y = profile.releaseHeight;
             Vector3 target = ResolveTarget(line, length);
             float accuracyFactor = Mathf.Clamp01(profile.accuracy * Mathf.Clamp01(skillInput));
             float spread = accuracySpreadMetres * (1f - accuracyFactor);
