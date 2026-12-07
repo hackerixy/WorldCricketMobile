@@ -55,6 +55,7 @@ namespace WorldCricket
         private Vector3 previousVelocity;
 
         public bool HasBouncedSinceBatImpact { get { return hasBounced; } }
+        public bool WasHitByBat { get; private set; }
 
         public event Action<Vector3> BallLaunched;
         public event Action<Vector3> PitchBounce;
@@ -108,6 +109,7 @@ namespace WorldCricket
             transform.position = origin;
             hasBounced = false;
             boundaryAwarded = false;
+            WasHitByBat = false;
             body.isKinematic = false;
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
@@ -236,6 +238,7 @@ namespace WorldCricket
             body.isKinematic = false;
             hasBounced = false;
             boundaryAwarded = false;
+            WasHitByBat = true;
             body.velocity = launch.normalized * Mathf.Max(0f, exitSpeed);
             previousVelocity = body.velocity;
             BatImpact?.Invoke(transform.position);
