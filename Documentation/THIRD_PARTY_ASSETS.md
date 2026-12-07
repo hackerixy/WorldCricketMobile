@@ -19,11 +19,18 @@ The Unity project uses the following free asset sources. Keep this file with the
 - Static stadium mesh, approximately 19,700 triangles, 2.8 MB.
 - It is a small-scale static model, not a complete regulation-size playable venue. Evaluate scale and mesh/materials before using in a match scene.
 
-## Cricket players and equipment — Mint
+## Cricket player figures — Mint
 
-- Player collection: https://mint.gg/free-3d-models/collection/cricket-players
+- Batsman: https://mint.gg/free-3d-models/cricket-batsman-character
+- Bowler: https://mint.gg/free-3d-models/cricket-bowler-character
+- Wicketkeeper: https://mint.gg/free-3d-models/cricket-wicketkeeper-character
+- Umpire: https://mint.gg/free-3d-models/cricket-umpire-character
+- Publisher states CC0 1.0 Universal. These downloaded GLBs are static single-pose meshes with no skeleton, skin weights or animation clips. CricketStaticCharacterShowcase loads them as visual scene dressing only; they are not yet connected to gameplay animation.
+
+## Cricket equipment — Mint
+
 - Equipment collection: https://mint.gg/free-3d-models/collection/cricket-equipment
-- Publisher states CC0 1.0 Universal. The listed player models are static and have no rig/animation; do not use them as animated match players without rigging and retargeting.
+- Publisher states CC0 1.0 Universal. Individual static GLBs are available for the cricket ball, bat, pads, helmet and stumps.
 
 ## Asset handling rules
 
