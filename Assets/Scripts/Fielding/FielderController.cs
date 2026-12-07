@@ -8,6 +8,7 @@ namespace WorldCricket
     public sealed class FielderController : MonoBehaviour
     {
         [SerializeField] private FieldingUnitProfile profile;
+        [SerializeField] private CricketPlayerAnimator playerAnimator;
         [SerializeField] private NavMeshAgent agent;
         [SerializeField] private bool useNavMesh = true;
         [SerializeField] private float groundHeight;
@@ -22,11 +23,13 @@ namespace WorldCricket
         private bool pursuing;
         private bool catchAttempted;
         private bool agentConfigured;
+        private Vector3 previousPosition;
 
         private void Awake()
         {
             if (agent == null) agent = GetComponent<NavMeshAgent>();
             ConfigureAgent();
+            previousPosition = transform.position;
         }
 
         public void ReactToBall(CricketBallController ball)
@@ -45,7 +48,12 @@ namespace WorldCricket
         private void Update()
         {
             ConfigureAgent();
-            if (!pursuing || trackedBall == null || profile == null) return;
+            if (!pursuing || trackedBall == null || profile == null)
+            {
+                if (playerAnimator != null) playerAnimator.SetMovementSpeed(0f);
+                previousPosition = transform.position;
+                return;
+            }
             if (trackedBall.Body == null) { ResetPursuit(); return; }
 
             if (!(useNavMesh && agent != null && agent.enabled && agent.isOnNavMesh))
@@ -54,6 +62,11 @@ namespace WorldCricket
                 transform.position = Vector3.MoveTowards(
                     transform.position, flatTarget, profile.runSpeed * Time.deltaTime);
             }
+
+            float movementSpeed = Time.deltaTime > 0f ?
+                Vector3.Distance(transform.position, previousPosition) / Time.deltaTime : 0f;
+            if (playerAnimator != null) playerAnimator.SetMovementSpeed(movementSpeed);
+            previousPosition = transform.position;
 
             Vector3 ballPosition = trackedBall.Body.position;
             float distance = Vector3.Distance(transform.position, ballPosition);
@@ -76,6 +89,7 @@ namespace WorldCricket
                 if (UnityEngine.Random.value <= profile.catchingSkill)
                 {
                     trackedBall.Stop();
+                    if (playerAnimator != null) playerAnimator.PlayCatch();
                     CatchCompleted?.Invoke(this, trackedBall);
                     ResetPursuit();
                 }
