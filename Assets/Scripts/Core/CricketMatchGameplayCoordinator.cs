@@ -192,7 +192,7 @@ namespace WorldCricket
 
         private void OnCatch(FielderController fielder, CricketBallController ball)
         {
-            if (ball != null && ball.WasHitByBat && scoring != null)
+            if (ball != null && ball.WasHitByBat && !ball.HasBouncedSinceBatImpact && scoring != null)
                 scoring.SetWicket(WicketKind.Caught);
             if (audioController != null) audioController.PlayCatch();
             if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Fielding);
