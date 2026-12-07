@@ -66,12 +66,15 @@ namespace WorldCricket
                 foreach (CricketStaticCharacterAsset character in characters)
                 {
                     if (character == null || string.IsNullOrWhiteSpace(character.glbUrl)) continue;
-                    GltfImport importer = new GltfImport();
-                    bool loaded = await importer.Load(character.glbUrl);
-                    if (!loaded)
+                    GltfImport importer;
+                    try
                     {
-                        importer.Dispose();
-                        Debug.LogWarning("Could not load free character asset: " + character.displayName, this);
+                        importer = await CricketGltfAssetCache.LoadAsync(character.glbUrl);
+                    }
+                    catch (Exception exception)
+                    {
+                        Debug.LogWarning("Could not load free character asset " + character.displayName +
+                            ": " + exception.Message, this);
                         continue;
                     }
 
