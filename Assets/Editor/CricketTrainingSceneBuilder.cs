@@ -56,6 +56,9 @@ namespace WorldCricket.Editor
             SetReference(matchSetup, "matchManager", matchManager);
             MatchHudController matchHud = matchSystems.AddComponent<MatchHudController>();
             SetReference(matchHud, "matchManager", matchManager);
+            CareerProgressionController career = matchSystems.AddComponent<CareerProgressionController>();
+            SetReference(career, "matchManager", matchManager);
+            SetFloat(career, "playerTeamIndex", 0f);
 
             GameObject batterRoot = new GameObject("Batter Gameplay Root");
             batterRoot.transform.position = new Vector3(0f, 0f, -2.5f);
