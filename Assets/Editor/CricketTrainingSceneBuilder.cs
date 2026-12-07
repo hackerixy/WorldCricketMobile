@@ -3,6 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -16,91 +17,329 @@ namespace WorldCricket.Editor
         public static void BuildTrainingScene()
         {
             Directory.CreateDirectory("Assets/Scenes");
+            MatchRulesProfile rules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_T20.asset");
+            PitchProfile pitchProfile = CreateAsset<PitchProfile>("Assets/Settings/Match/Pitch_HardFlat.asset");
+            BowlingDeliveryProfile bowlingProfile = CreateAsset<BowlingDeliveryProfile>("Assets/Settings/Match/Bowling_Practice.asset");
+            BowlingAIProfile bowlingAIProfile = CreateAsset<BowlingAIProfile>("Assets/Settings/Match/BowlingAI_Practice.asset");
+            ShotBookProfile shotBook = CreateAsset<ShotBookProfile>("Assets/Settings/Match/ShotBook_Default.asset");
+            ConfigureProfiles(rules, pitchProfile, bowlingProfile, bowlingAIProfile, shotBook);
+
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             scene.name = "CricketTrainingGround";
 
-            GameObject groundRoot = new GameObject("CC0 Cricket Ground");
+            GameObject groundRoot = new GameObject("CC0 Cricket Ground and Players");
             groundRoot.AddComponent<CricketGroundSceneBootstrapper>();
             groundRoot.AddComponent<CricketStaticCharacterShowcase>();
             groundRoot.AddComponent<MobilePerformanceBootstrap>();
 
-            GameObject cameraObject = new GameObject("Training Ground Camera");
+            GameObject pitchRoot = new GameObject("Playable Pitch");
+            pitchRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            PitchWearMap wearMap = pitchRoot.AddComponent<PitchWearMap>();
+            BoxCollider pitchCollider = pitchRoot.AddComponent<BoxCollider>();
+            pitchCollider.size = new Vector3(3.05f, 0.12f, 12f);
+            pitchCollider.center = new Vector3(0f, -0.06f, 0f);
+
+            GameObject floor = new GameObject("Field Collision Floor");
+            floor.transform.position = new Vector3(0f, -0.15f, 0f);
+            BoxCollider floorCollider = floor.AddComponent<BoxCollider>();
+            floorCollider.size = new Vector3(20f, 0.2f, 20f);
+
+            GameObject matchSystems = new GameObject("Match Systems");
+            MatchManager matchManager = matchSystems.AddComponent<MatchManager>();
+            SetReference(matchManager, "rules", rules);
+            SetReference(matchManager, "pitch", pitchProfile);
+            DeliveryScoringController scoring = matchSystems.AddComponent<DeliveryScoringController>();
+            SetReference(scoring, "matchManager", matchManager);
+            MatchSetupController matchSetup = matchSystems.AddComponent<MatchSetupController>();
+            SetReference(matchSetup, "matchManager", matchManager);
+            MatchHudController matchHud = matchSystems.AddComponent<MatchHudController>();
+            SetReference(matchHud, "matchManager", matchManager);
+
+            GameObject batterRoot = new GameObject("Batter Gameplay Root");
+            batterRoot.transform.position = new Vector3(0f, 0f, -2.5f);
+            BattingController batting = batterRoot.AddComponent<BattingController>();
+            SetReference(batting, "shotBook", shotBook);
+            SetFloat(batting, "confidence", 100f);
+            SetFloat(batting, "startingConfidence", 100f);
+            Transform contactPoint = CreateAnchor(batterRoot.transform, "Bat Contact Point", new Vector3(0f, 1f, 0.5f));
+
+            GameObject bowlerRoot = new GameObject("Bowler Gameplay Root");
+            bowlerRoot.transform.position = new Vector3(0f, 0f, 8f);
+            bowlerRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            Transform releasePoint = CreateAnchor(bowlerRoot.transform, "Bowler Release Point", new Vector3(0f, 1.9f, 0f));
+
+            GameObject ballObject = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            ballObject.name = "Match Cricket Ball";
+            ballObject.transform.position = new Vector3(0f, 1.9f, 8f);
+            ballObject.transform.localScale = Vector3.one * 0.073f;
+            SphereCollider ballCollider = ballObject.GetComponent<SphereCollider>();
+            ballCollider.radius = 0.5f;
+            Rigidbody body = ballObject.AddComponent<Rigidbody>();
+            body.mass = 0.156f;
+            CricketBallController ball = ballObject.AddComponent<CricketBallController>();
+            SetReference(ball, "body", body);
+            SetReference(ball, "pitchProfile", pitchProfile);
+            SetReference(ball, "pitchCollider", pitchCollider);
+            SetReference(ball, "pitchWearMap", wearMap);
+            SetReference(ball, "matchManager", matchManager);
+
+            BattingInputController battingInput = batterRoot.AddComponent<BattingInputController>();
+            SetReference(battingInput, "batting", batting);
+            SetReference(battingInput, "incomingBall", ball);
+            SetReference(battingInput, "contactPoint", contactPoint);
+
+            BowlingController bowling = bowlerRoot.AddComponent<BowlingController>();
+            SetReference(bowling, "profile", bowlingProfile);
+            SetReference(bowling, "releasePoint", releasePoint);
+            SetReference(bowling, "batterReference", batterRoot.transform);
+            BowlingAIController bowlingAI = bowlerRoot.AddComponent<BowlingAIController>();
+            SetReference(bowlingAI, "profile", bowlingAIProfile);
+            SetReference(bowlingAI, "opposingBatter", batting);
+
+            GameObject umpireRoot = new GameObject("Umpire Rules Reference");
+            umpireRoot.transform.position = new Vector3(2f, 0f, 0f);
+            UmpireRulesEngine umpire = umpireRoot.AddComponent<UmpireRulesEngine>();
+            SetReference(umpire, "pitchReference", pitchRoot.transform);
+
+            GameObject wicketObject = new GameObject("Bowled and Hit-Wicket Sensor");
+            wicketObject.transform.position = new Vector3(0f, 0.36f, -3.2f);
+            BoxCollider wicketCollider = wicketObject.AddComponent<BoxCollider>();
+            wicketCollider.size = new Vector3(0.25f, 0.72f, 0.08f);
+            CricketWicketSensor wicketSensor = wicketObject.AddComponent<CricketWicketSensor>();
+            SetReference(wicketSensor, "scoring", scoring);
+
+            GameObject boundaryObject = new GameObject("Boundary Exit Volume");
+            boundaryObject.transform.position = new Vector3(0f, 40f, 0f);
+            BoxCollider boundaryCollider = boundaryObject.AddComponent<BoxCollider>();
+            boundaryCollider.isTrigger = true;
+            boundaryCollider.size = new Vector3(18f, 100f, 18f);
+            BoundaryScoringController boundary = boundaryObject.AddComponent<BoundaryScoringController>();
+            SetReference(boundary, "scoring", scoring);
+
+            GameObject cameraAnchors = new GameObject("Broadcast Camera Anchors");
+            Transform broadcastAnchor = CreateAnchor(cameraAnchors.transform, "Broadcast", new Vector3(0f, 12f, -20f));
+            Transform bowlerAnchor = CreateAnchor(cameraAnchors.transform, "Bowler", new Vector3(0f, 3.5f, 6f));
+            Transform batterAnchor = CreateAnchor(cameraAnchors.transform, "Batter", new Vector3(0f, 3.5f, -8f));
+            Transform fieldingAnchor = CreateAnchor(cameraAnchors.transform, "Fielding", new Vector3(0f, 13f, -10f));
+            Transform lookTarget = CreateAnchor(cameraAnchors.transform, "Look Target", new Vector3(0f, 0.8f, 0f));
+
+            GameObject cameraObject = new GameObject("Broadcast Gameplay Camera");
             Camera camera = cameraObject.AddComponent<Camera>();
             cameraObject.AddComponent<AudioListener>();
             camera.fieldOfView = 48f;
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 250f;
-            cameraObject.transform.position = new Vector3(0f, 15f, -23f);
-            cameraObject.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.42f, 0.91f));
+            cameraObject.transform.position = broadcastAnchor.position;
+            cameraObject.transform.rotation = Quaternion.LookRotation(lookTarget.position - cameraObject.transform.position);
+            CricketCameraDirector cameraDirector = cameraObject.AddComponent<CricketCameraDirector>();
+            SetReference(cameraDirector, "controlledCamera", camera);
+            SetReference(cameraDirector, "broadcastAnchor", broadcastAnchor);
+            SetReference(cameraDirector, "bowlerAnchor", bowlerAnchor);
+            SetReference(cameraDirector, "batterAnchor", batterAnchor);
+            SetReference(cameraDirector, "fieldingAnchor", fieldingAnchor);
+            SetReference(cameraDirector, "lookTarget", lookTarget);
+            SetReference(cameraDirector, "ball", ball);
 
-            GameObject lightObject = new GameObject("Sun - baked style key light");
-            Light sun = lightObject.AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.intensity = 1.15f;
-            sun.shadows = LightShadows.Soft;
-            lightObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+            CricketMatchGameplayCoordinator coordinator = matchSystems.AddComponent<CricketMatchGameplayCoordinator>();
+            SetReference(coordinator, "scoring", scoring);
+            SetReference(coordinator, "bowling", bowling);
+            SetReference(coordinator, "battingInput", battingInput);
+            SetReference(coordinator, "matchBall", ball);
+            SetReference(coordinator, "battingController", batting);
+            SetReference(coordinator, "cameraDirector", cameraDirector);
 
-            GameObject canvasObject = new GameObject("Ground Loading UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            BowlingAIController aiController = bowlingAI;
+            SetReference(aiController, "coordinator", coordinator);
+
+            GameObject canvasObject = new GameObject("Training Ground UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             Canvas canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
 
-            GameObject labelObject = new GameObject("Loading Status", typeof(RectTransform), typeof(Text));
-            labelObject.transform.SetParent(canvasObject.transform, false);
-            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
-            labelRect.anchorMin = new Vector2(0.5f, 0f);
-            labelRect.anchorMax = new Vector2(0.5f, 0f);
-            labelRect.pivot = new Vector2(0.5f, 0f);
-            labelRect.anchoredPosition = new Vector2(0f, 78f);
-            labelRect.sizeDelta = new Vector2(900f, 64f);
-            Text label = labelObject.GetComponent<Text>();
-            label.text = "Loading CC0 cricket training ground…";
-            label.alignment = TextAnchor.MiddleCenter;
-            label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            label.fontSize = 28;
-            label.color = Color.white;
-
-            GameObject retryObject = new GameObject("Retry Download", typeof(RectTransform), typeof(Image), typeof(Button));
-            retryObject.transform.SetParent(canvasObject.transform, false);
-            RectTransform retryRect = retryObject.GetComponent<RectTransform>();
-            retryRect.anchorMin = new Vector2(0.5f, 0f);
-            retryRect.anchorMax = new Vector2(0.5f, 0f);
-            retryRect.pivot = new Vector2(0.5f, 0f);
-            retryRect.anchoredPosition = new Vector2(0f, 12f);
-            retryRect.sizeDelta = new Vector2(260f, 58f);
-            Image retryImage = retryObject.GetComponent<Image>();
-            retryImage.color = new Color(0.08f, 0.18f, 0.28f, 0.95f);
-            Button retryButton = retryObject.GetComponent<Button>();
-            retryButton.targetGraphic = retryImage;
-
-            GameObject retryTextObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            retryTextObject.transform.SetParent(retryObject.transform, false);
-            RectTransform retryTextRect = retryTextObject.GetComponent<RectTransform>();
-            retryTextRect.anchorMin = Vector2.zero;
-            retryTextRect.anchorMax = Vector2.one;
-            retryTextRect.offsetMin = Vector2.zero;
-            retryTextRect.offsetMax = Vector2.zero;
-            Text retryText = retryTextObject.GetComponent<Text>();
-            retryText.text = "RETRY DOWNLOAD";
-            retryText.alignment = TextAnchor.MiddleCenter;
-            retryText.font = label.font;
-            retryText.fontSize = 22;
-            retryText.color = Color.white;
-            retryText.raycastTarget = false;
-            retryObject.SetActive(false);
-
+            Text loadingLabel = CreateText(canvasObject.transform, "Ground Loading Status",
+                new Vector2(0f, 78f), new Vector2(900f, 64f), 26, TextAnchor.MiddleCenter);
+            Button retryButton = CreateButton(canvasObject.transform, "Retry Ground Download",
+                "RETRY DOWNLOAD", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 12f), new Vector2(260f, 58f), 20);
+            retryButton.gameObject.SetActive(false);
             CricketGroundLoadingUI loadingUi = canvasObject.AddComponent<CricketGroundLoadingUI>();
-            SerializedObject serialized = new SerializedObject(loadingUi);
-            serialized.FindProperty("statusLabel").objectReferenceValue = label;
-            serialized.FindProperty("retryButton").objectReferenceValue = retryButton;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            SetReference(loadingUi, "statusLabel", loadingLabel);
+            SetReference(loadingUi, "retryButton", retryButton);
 
+            Text practiceStatus = CreateText(canvasObject.transform, "Practice Match Status",
+                new Vector2(0f, 155f), new Vector2(1050f, 56f), 24, TextAnchor.MiddleCenter);
+            Button bowlButton = CreateButton(canvasObject.transform, "Bowl Next Delivery",
+                "BOWL NEXT BALL", new Vector2(1f, 0f), new Vector2(1f, 0f),
+                new Vector2(-28f, 28f), new Vector2(300f, 76f), 24);
+
+            CricketPracticeMatchFlow practiceFlow = matchSystems.AddComponent<CricketPracticeMatchFlow>();
+            SetReference(practiceFlow, "matchManager", matchManager);
+            SetReference(practiceFlow, "matchSetup", matchSetup);
+            SetReference(practiceFlow, "coordinator", coordinator);
+            SetReference(practiceFlow, "bowlingAI", aiController);
+            SetReference(practiceFlow, "ball", ball);
+            SetReference(practiceFlow, "umpire", umpire);
+            SetReference(practiceFlow, "releasePoint", releasePoint);
+            SetReference(practiceFlow, "batterReference", batterRoot.transform);
+            SetReference(practiceFlow, "bowlButton", bowlButton);
+            SetReference(practiceFlow, "statusText", practiceStatus);
+
+            GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
-            Debug.Log("Created Cricket Training Ground scene and added it to Build Settings.");
+            Debug.Log("Created playable cricket practice scene with CC0 environment, static player models, batting input, bowling AI and match scoring.");
+        }
+
+        private static void ConfigureProfiles(MatchRulesProfile rules, PitchProfile pitch,
+            BowlingDeliveryProfile bowling, BowlingAIProfile bowlingAI, ShotBookProfile shotBook)
+        {
+            rules.format = MatchFormat.T20;
+            rules.displayName = "T20";
+            rules.inningsPerTeam = 1;
+            rules.wicketsPerInnings = 10;
+            rules.oversPerInnings = 20;
+            rules.usePowerplay = true;
+            rules.powerplayOvers = 6;
+            rules.maximumFieldersOutsideCircleDuringPowerplay = 2;
+            rules.maximumFieldersOutsideCircleAfterPowerplay = 5;
+            pitch.pitchName = "Hard and Flat";
+            pitch.condition = PitchCondition.HardFlat;
+            bowling.style = BowlingStyle.FastMedium;
+            bowling.baseSpeedKmh = 126f;
+            bowling.accuracy = 0.78f;
+            bowling.stamina = 1f;
+            bowling.effort = 0.9f;
+            bowling.swing = SwingMode.Conventional;
+            bowling.swingAmount = 0.15f;
+            bowlingAI.yorkerFrequency = 0.16f;
+            bowlingAI.bouncerFrequency = 0.1f;
+            bowlingAI.wideLineFrequency = 0.06f;
+            bowlingAI.lineVariation = 0.2f;
+            bowlingAI.lengthVariation = 0.2f;
+            bowlingAI.decisionQuality = 0.8f;
+
+            SerializedObject serialized = new SerializedObject(shotBook);
+            SerializedProperty shots = serialized.FindProperty("equippedShots");
+            shots.arraySize = 12;
+            for (int i = 0; i < shots.arraySize; i++)
+            {
+                SerializedProperty shot = shots.GetArrayElementAtIndex(i);
+                shot.FindPropertyRelative("zone").enumValueIndex = i;
+                shot.FindPropertyRelative("displayName").stringValue = ((ShotZone)i).ToString();
+                shot.FindPropertyRelative("exitSpeedMetresPerSecond").floatValue = 24f;
+                shot.FindPropertyRelative("loftAngle").floatValue = 14f;
+                shot.FindPropertyRelative("minimumConfidence").floatValue = 0f;
+                shot.FindPropertyRelative("confidenceCost").floatValue = 5f;
+                shot.FindPropertyRelative("timingPowerMultiplier").floatValue = 1f;
+                shot.FindPropertyRelative("animationState").stringValue = "Drive";
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(rules);
+            EditorUtility.SetDirty(pitch);
+            EditorUtility.SetDirty(bowling);
+            EditorUtility.SetDirty(bowlingAI);
+            EditorUtility.SetDirty(shotBook);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static T CreateAsset<T>(string path) where T : ScriptableObject
+        {
+            string directory = Path.GetDirectoryName(path);
+            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
+            T asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset == null)
+            {
+                asset = ScriptableObject.CreateInstance<T>();
+                AssetDatabase.CreateAsset(asset, path);
+            }
+            return asset;
+        }
+
+        private static Transform CreateAnchor(Transform parent, string name, Vector3 localPosition)
+        {
+            GameObject anchor = new GameObject(name);
+            anchor.transform.SetParent(parent, false);
+            anchor.transform.localPosition = localPosition;
+            return anchor.transform;
+        }
+
+        private static Text CreateText(Transform parent, string name, Vector2 position,
+            Vector2 size, int fontSize, TextAnchor alignment)
+        {
+            GameObject textObject = new GameObject(name, typeof(RectTransform), typeof(Text));
+            textObject.transform.SetParent(parent, false);
+            RectTransform rect = textObject.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 0f);
+            rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            Text text = textObject.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = fontSize;
+            text.alignment = alignment;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static Button CreateButton(Transform parent, string name, string label,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size, int fontSize)
+        {
+            GameObject buttonObject = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            RectTransform rect = buttonObject.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = anchorMax;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            Image image = buttonObject.GetComponent<Image>();
+            image.color = new Color(0.06f, 0.2f, 0.31f, 0.96f);
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = image;
+
+            GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            labelObject.transform.SetParent(buttonObject.transform, false);
+            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+            Text text = labelObject.GetComponent<Text>();
+            text.text = label;
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = fontSize;
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            return button;
+        }
+
+        private static void SetReference(Object target, string propertyName, Object value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null)
+            {
+                Debug.LogError("Missing serialized field " + propertyName + " on " + target.GetType().Name);
+                return;
+            }
+            property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetFloat(Object target, string propertyName, float value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null) return;
+            property.floatValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }
