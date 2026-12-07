@@ -16,7 +16,6 @@ namespace WorldCricket.Editor
             PlayerSettings.productName = "World Cricket Mobile";
             PlayerSettings.applicationIdentifier = "com.hackerixy.worldcricketmobile";
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
-            PlayerSettings.targetFrameRate = 60;
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
             PlayerSettings.iOS.appleEnableAutomaticSigning = false;
 
