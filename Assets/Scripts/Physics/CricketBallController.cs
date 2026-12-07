@@ -31,8 +31,8 @@ namespace WorldCricket
 
         [Header("Aerodynamics")]
         [SerializeField, Range(0f, 1f)] private float dragCoefficient = 0.32f;
-        [SerializeField, Range(0f, 2f)] private float magnusCoefficient = 0.08f;
-        [SerializeField, Range(0f, 2f)] private float swingCoefficient = 0.12f;
+        [SerializeField, Range(0f, 0.005f)] private float magnusCoefficient = 0.0005f;
+        [SerializeField, Range(0f, 0.01f)] private float swingCoefficient = 0.002f;
         [SerializeField] private float airDensity = 1.225f;
         [SerializeField] private float ballRadiusMetres = 0.0365f;
 
@@ -201,6 +201,19 @@ namespace WorldCricket
 
             body.velocity = outgoing;
             previousVelocity = outgoing;
+        }
+
+        /// <summary>Applies a resolved bat strike. Exit speed is in metres per second.</summary>
+        public void ApplyBatImpact(Vector3 horizontalDirection, float exitSpeed, float loftAngleDegrees)
+        {
+            Vector3 flat = Vector3.ProjectOnPlane(horizontalDirection, Vector3.up).normalized;
+            if (flat.sqrMagnitude < 0.0001f) flat = transform.forward;
+            float angle = Mathf.Clamp(loftAngleDegrees, -5f, 75f) * Mathf.Deg2Rad;
+            Vector3 launch = flat * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle);
+            body.isKinematic = false;
+            body.velocity = launch.normalized * Mathf.Max(0f, exitSpeed);
+            previousVelocity = body.velocity;
+            hasBounced = true;
         }
 
         public void Stop()
