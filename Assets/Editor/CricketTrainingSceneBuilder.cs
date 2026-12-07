@@ -224,6 +224,10 @@ namespace WorldCricket.Editor
                 "ODI", Vector2.zero, Vector2.zero, new Vector2(156f, -24f), new Vector2(120f, 58f), 22);
             Button testButton = CreateButton(canvasObject.transform, "Test Mode",
                 "TEST", Vector2.zero, Vector2.zero, new Vector2(288f, -24f), new Vector2(120f, 58f), 22);
+            Button declareButton = CreateButton(canvasObject.transform, "Declare Test Innings",
+                "DECLARE INNINGS", Vector2.one, Vector2.one, new Vector2(-24f, -24f),
+                new Vector2(230f, 58f), 18);
+            declareButton.gameObject.SetActive(false);
             t20Button.GetComponent<RectTransform>().anchorMin = new Vector2(0f, 1f);
             t20Button.GetComponent<RectTransform>().anchorMax = new Vector2(0f, 1f);
             t20Button.GetComponent<RectTransform>().pivot = new Vector2(0f, 1f);
@@ -241,6 +245,7 @@ namespace WorldCricket.Editor
             SetReference(modeSelection, "t20Button", t20Button);
             SetReference(modeSelection, "odiButton", odiButton);
             SetReference(modeSelection, "testButton", testButton);
+            SetReference(modeSelection, "declareButton", declareButton);
 
             Button groundedButton = CreateButton(canvasObject.transform, "Grounded Shot",
                 "DRIVE", Vector2.zero, Vector2.zero, new Vector2(24f, 24f), new Vector2(120f, 58f), 20);
