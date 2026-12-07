@@ -59,6 +59,7 @@ namespace WorldCricket
                 striker.player.position = strikerCrease.position;
             if (nonStriker.player != null && nonStrikerCrease != null)
                 nonStriker.player.position = nonStrikerCrease.position;
+            FacePlayersAtCreases();
             CompletedRuns = 0;
             RunsOnCurrentDelivery = 0;
             ResetRunning();
@@ -97,6 +98,7 @@ namespace WorldCricket
                 if (nonStriker.animator != null) nonStriker.animator.SetMovementSpeed(0f);
                 State = RunningState.Completed;
                 SwapEnds();
+                FacePlayersAtCreases();
                 RunsCompleted?.Invoke(RunsOnCurrentDelivery);
                 RunCompleted?.Invoke();
             }
@@ -130,6 +132,8 @@ namespace WorldCricket
             runner.velocity = Vector3.MoveTowards(
                 runner.velocity, desiredVelocity, runner.acceleration * Time.deltaTime);
             float step = runner.velocity.magnitude * Time.deltaTime;
+            if (offset.sqrMagnitude > 0.001f)
+                runner.player.rotation = Quaternion.LookRotation(offset.normalized, Vector3.up);
             if (offset.magnitude <= step)
             {
                 runner.player.position = target;
@@ -140,6 +144,14 @@ namespace WorldCricket
                 runner.player.position += runner.velocity * Time.deltaTime;
             }
             if (runner.animator != null) runner.animator.SetMovementSpeed(runner.velocity.magnitude);
+        }
+
+        private void FacePlayersAtCreases()
+        {
+            if (striker.player != null)
+                striker.player.rotation = Quaternion.LookRotation(Vector3.forward, Vector3.up);
+            if (nonStriker.player != null)
+                nonStriker.player.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
         }
 
         private void SwapEnds()
