@@ -22,16 +22,18 @@ namespace WorldCricket
 
         public void PlayShot(ShotZone zone, TimingResult timing)
         {
-            if (animator == null) return;
-            animator.SetInteger(Animator.StringToHash(shotZoneParameter), (int)zone);
-            animator.SetInteger(Animator.StringToHash(timingParameter), (int)timing.quality);
+            Animator target = ResolveAnimator();
+            if (target == null) return;
+            target.SetInteger(Animator.StringToHash(shotZoneParameter), (int)zone);
+            target.SetInteger(Animator.StringToHash(timingParameter), (int)timing.quality);
             Trigger(shotTrigger);
         }
 
         public void PlayBowl(float speedKmh)
         {
-            if (animator == null) return;
-            animator.SetFloat(Animator.StringToHash(deliverySpeedParameter), speedKmh);
+            Animator target = ResolveAnimator();
+            if (target == null) return;
+            target.SetFloat(Animator.StringToHash(deliverySpeedParameter), speedKmh);
             Trigger(bowlTrigger);
         }
 
@@ -40,14 +42,22 @@ namespace WorldCricket
 
         public void SetMovementSpeed(float speed)
         {
-            if (animator != null && !string.IsNullOrEmpty(movementParameter))
-                animator.SetFloat(Animator.StringToHash(movementParameter), speed, 0.1f, Time.deltaTime);
+            Animator target = ResolveAnimator();
+            if (target != null && !string.IsNullOrEmpty(movementParameter))
+                target.SetFloat(Animator.StringToHash(movementParameter), speed, 0.1f, Time.deltaTime);
+        }
+
+        private Animator ResolveAnimator()
+        {
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+            return animator;
         }
 
         private void Trigger(string parameter)
         {
-            if (animator != null && !string.IsNullOrEmpty(parameter))
-                animator.SetTrigger(Animator.StringToHash(parameter));
+            Animator target = ResolveAnimator();
+            if (target != null && !string.IsNullOrEmpty(parameter))
+                target.SetTrigger(Animator.StringToHash(parameter));
         }
     }
 }
