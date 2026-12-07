@@ -21,7 +21,6 @@ namespace WorldCricket
         private void Awake()
         {
             if (effectsSource == null) effectsSource = GetComponent<AudioSource>();
-            if (releaseClip == null) releaseClip = Resources.Load<AudioClip>("CricketAudio/ball_bounce");
             if (bounceClip == null) bounceClip = Resources.Load<AudioClip>("CricketAudio/ball_bounce");
             if (batImpactClip == null) batImpactClip = Resources.Load<AudioClip>("CricketAudio/bat_hit");
             if (catchClip == null) catchClip = Resources.Load<AudioClip>("CricketAudio/crowd_applause");
