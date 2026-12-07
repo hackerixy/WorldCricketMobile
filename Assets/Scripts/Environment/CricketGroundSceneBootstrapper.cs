@@ -45,7 +45,7 @@ namespace WorldCricket
             {
                 ProgressChanged?.Invoke(0f);
                 importer = await CricketGltfAssetCache.LoadAsync(
-                    sceneUrl, progress => ProgressChanged?.Invoke(progress));
+                    sceneUrl, progress => ProgressChanged?.Invoke(progress), "CricketAssets/ground");
                 activeImport = importer;
                 ProgressChanged?.Invoke(0.9f);
 
