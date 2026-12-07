@@ -11,6 +11,7 @@ namespace WorldCricket
     {
         public string displayName;
         [TextArea] public string glbUrl;
+        public string resourceKey;
         public Vector3 localPosition;
         public Vector3 localEulerAngles;
         [Min(0.1f)] public float uniformScale = 1f;
