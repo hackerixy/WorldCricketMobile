@@ -92,6 +92,15 @@ namespace WorldCricket
             }
         }
 
+        public bool ConfigureRules(MatchRulesProfile matchRules, PitchProfile pitchProfile)
+        {
+            if (matchRules == null || pitchProfile == null) return false;
+            rules = matchRules;
+            pitch = pitchProfile;
+            enabled = true;
+            return true;
+        }
+
         public void InitializeMatch()
         {
             if (!enabled) return;
