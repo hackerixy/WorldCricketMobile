@@ -1,54 +1,126 @@
 name: Build unsigned iOS IPA
+
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
+
+# Do not cancel an in-progress macOS build when another commit is pushed.
+concurrency:
+  group: world-cricket-ios-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
+
 jobs:
   ios:
+    name: Export and package iOS app
     runs-on: macos-14
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - name: Install pinned Godot 4.4.1
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install pinned Godot editor
+        shell: bash
         run: |
-          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_macos.universal.zip" -o /tmp/godot.zip
+          set -euo pipefail
+          curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_macos.universal.zip" -o /tmp/godot.zip
           unzip -q /tmp/godot.zip -d /tmp/godot
-          sudo ditto /tmp/godot/Godot.app /Applications/Godot.app
-          /Applications/Godot.app/Contents/MacOS/Godot --headless --version
-      - name: Install matching export templates
+          APP="$(find /tmp/godot -maxdepth 3 -name Godot.app -type d | head -n 1)"
+          test -n "$APP"
+          sudo ditto "$APP" /Applications/Godot.app
+          GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
+          "$GODOT" --headless --version | tee godot-version.txt
+          grep -q "4.4.1" godot-version.txt
+
+      - name: Install matching iOS export templates
+        shell: bash
         run: |
+          set -euo pipefail
           TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/4.4.1.stable"
-          mkdir -p "$TEMPLATE_DIR"
-          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/templates.tpz
+          mkdir -p "$TEMPLATE_DIR" /tmp/godot-templates
+          curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/templates.tpz
           unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          test -f /tmp/godot-templates/templates/ios.zip
           cp -R /tmp/godot-templates/templates/. "$TEMPLATE_DIR/"
-      - name: Validate and export Xcode project
+          test -f "$TEMPLATE_DIR/ios.zip"
+
+      - name: Validate Godot project and GDScript
+        shell: bash
         run: |
           set -euo pipefail
           GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
-          "$GODOT" --headless --path . --editor --quit
-          mkdir -p build/ios
-          "$GODOT" --headless --path . --export-release "iOS" build/ios/WorldCricket.zip
-          unzip -q build/ios/WorldCricket.zip -d build/ios/export
-          PROJECT="$(find build/ios/export -maxdepth 4 -name '*.xcodeproj' -type d | head -n 1)"
-          test -n "$PROJECT"
-          echo "IOS_XCODE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
-      - name: Build unsigned app and package IPA
+          "$GODOT" --headless --editor --path . --quit
+          "$GODOT" --headless --path . --quit-after 3
+
+      - name: Export iOS Xcode project
+        shell: bash
+        env:
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
         run: |
           set -euo pipefail
-          xcodebuild -project "$IOS_XCODE_PROJECT" -scheme WorldCricket -configuration Release -sdk iphoneos -derivedDataPath build/derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
-          APP="$(find build/derived/Build/Products -maxdepth 4 -name '*.app' -type d | head -n 1)"
-          test -n "$APP"
+          TEAM_ID="${IOS_TEAM_ID:-ABCDE12345}"
+          if [[ ! "$TEAM_ID" =~ ^[A-Z0-9]{10}$ ]]; then
+            echo "IOS_TEAM_ID must be a 10-character Apple Team ID." >&2
+            exit 1
+          fi
+          sed -i '' "s/application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM_ID\"/" export_presets.cfg
+          mkdir -p build/ios
+          GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
+          "$GODOT" --headless --path . --export-release "iOS" build/ios/WorldCricket.zip
+          test -s build/ios/WorldCricket.zip
+          mkdir -p build/ios/unpacked
+          ditto -x -k build/ios/WorldCricket.zip build/ios/unpacked
+          PROJECT="$(find build/ios/unpacked -maxdepth 6 -name '*.xcodeproj' -type d -print -quit)"
+          if [[ -z "$PROJECT" ]]; then
+            echo "Godot export did not contain an Xcode project. Export contents:" >&2
+            find build/ios/unpacked -maxdepth 4 -print >&2
+            exit 1
+          fi
+          echo "IOS_PROJECT=$PROJECT" >> "$GITHUB_ENV"
+
+      - name: Build unsigned iPhone app with Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcode-select -p
+          xcodebuild -version
+          xcodebuild -list -json -project "$IOS_PROJECT" > build/xcode-project.json
+          SCHEME="$(python3 -c 'import json; d=json.load(open("build/xcode-project.json")); print(d["project"]["schemes"][0])')"
+          echo "Building Xcode scheme: $SCHEME"
+          xcodebuild \
+            -project "$IOS_PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/derived \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+          APP="$(find build/derived/Build/Products -maxdepth 5 -name '*.app' -type d -print -quit)"
+          if [[ -z "$APP" ]]; then
+            echo "Xcode completed without producing an .app bundle." >&2
+            find build/derived/Build/Products -maxdepth 5 -print >&2
+            exit 1
+          fi
+          test -f "$APP/Info.plist"
           mkdir -p build/ipa/Payload
           ditto "$APP" build/ipa/Payload/WorldCricket.app
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' build/ipa/Payload/WorldCricket.app/Info.plist
           cd build/ipa
           /usr/bin/zip -qry ../WorldCricketMobile-unsigned.ipa Payload
-          test -s ../WorldCricketMobile-unsigned.ipa
-      - uses: actions/upload-artifact@v4
+          cd ../..
+          unzip -t build/WorldCricketMobile-unsigned.ipa
+          test -s build/WorldCricketMobile-unsigned.ipa
+          echo "Unsigned IPA created successfully."
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
         with:
           name: WorldCricketMobile-unsigned-IPA
           path: build/WorldCricketMobile-unsigned.ipa
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
