@@ -50,7 +50,8 @@ namespace WorldCricket
                 return;
             }
 
-            if (stumps != null && Vector3.Distance(stumps.position, ballPos) <= reach &&
+            if (!stumpingOpportunityRaised && stumps != null &&
+                Vector3.Distance(stumps.position, ballPos) <= reach &&
                 ballPos.y <= profile.takeHeight && trackedBall.SpeedKmh / 3.6f <= 12f)
             {
                 stumpingOpportunityRaised = true;
