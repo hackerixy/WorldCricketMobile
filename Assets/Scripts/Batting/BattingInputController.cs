@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace WorldCricket
 {
@@ -19,6 +20,7 @@ namespace WorldCricket
         private Vector2 touchStart;
         private bool trackingTouch;
         private bool shotResolved;
+        private bool mouseStartedOverUI;
 
         public event Action ShotContact;
 
@@ -66,6 +68,12 @@ namespace WorldCricket
                 Touch touch = Input.GetTouch(0);
                 if (touch.phase == TouchPhase.Began)
                 {
+                    if (EventSystem.current != null &&
+                        EventSystem.current.IsPointerOverGameObject(touch.fingerId))
+                    {
+                        trackingTouch = false;
+                        return;
+                    }
                     touchStart = touch.position;
                     trackingTouch = true;
                 }
@@ -86,12 +94,23 @@ namespace WorldCricket
 #if UNITY_EDITOR
             if (enableMouseInEditor)
             {
-                if (Input.GetMouseButtonDown(0)) touchStart = Input.mousePosition;
+                if (Input.GetMouseButtonDown(0))
+                {
+                    mouseStartedOverUI = EventSystem.current != null &&
+                                         EventSystem.current.IsPointerOverGameObject();
+                    if (!mouseStartedOverUI) touchStart = Input.mousePosition;
+                }
                 if (Input.GetMouseButtonUp(0))
                 {
-                    Vector2 swipe = (Vector2)Input.mousePosition - touchStart;
-                    if (swipe.magnitude < swipeDeadZonePixels) swipe = Vector2.up;
-                    PlayShot(swipe.normalized, selectedModifier);
+                    bool releasedOverUI = EventSystem.current != null &&
+                                          EventSystem.current.IsPointerOverGameObject();
+                    if (!mouseStartedOverUI && !releasedOverUI)
+                    {
+                        Vector2 swipe = (Vector2)Input.mousePosition - touchStart;
+                        if (swipe.magnitude < swipeDeadZonePixels) swipe = Vector2.up;
+                        PlayShot(swipe.normalized, selectedModifier);
+                    }
+                    mouseStartedOverUI = false;
                 }
             }
 #endif
