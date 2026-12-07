@@ -56,6 +56,8 @@ namespace WorldCricket
                 bool instantiated = await importer.InstantiateMainSceneAsync(parent);
                 if (!instantiated)
                 {
+                    importer.Dispose();
+                    activeImport = null;
                     LoadCompleted?.Invoke(false, "The cricket ground model loaded but could not be instantiated.");
                     return false;
                 }
@@ -67,6 +69,11 @@ namespace WorldCricket
             }
             catch (Exception exception)
             {
+                if (importer != null && !hasLoaded)
+                {
+                    importer.Dispose();
+                    if (activeImport == importer) activeImport = null;
+                }
                 Debug.LogException(exception, this);
                 LoadCompleted?.Invoke(false, exception.Message);
                 return false;
