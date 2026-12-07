@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace WorldCricket
@@ -18,6 +19,8 @@ namespace WorldCricket
         private Vector2 touchStart;
         private bool trackingTouch;
         private bool shotResolved;
+
+        public event Action ShotContact;
 
         public void SetIncomingBall(CricketBallController ball)
         {
@@ -50,6 +53,7 @@ namespace WorldCricket
             // Negative means the input arrived before predicted contact; positive means late.
             float timingError = -timeToClosest;
             shotResolved = batting.TryPlayShot(aim, modifier, timingError, incomingBall);
+            if (shotResolved) ShotContact?.Invoke();
             return shotResolved;
         }
 
