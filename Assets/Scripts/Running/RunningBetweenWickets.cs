@@ -42,6 +42,27 @@ namespace WorldCricket
         private Vector3 strikerTarget;
         private Vector3 nonStrikerTarget;
         private bool running;
+        private Runner startingStriker;
+        private Runner startingNonStriker;
+
+        private void Awake()
+        {
+            startingStriker = striker;
+            startingNonStriker = nonStriker;
+        }
+
+        public void ResetForNewMatch()
+        {
+            striker = startingStriker;
+            nonStriker = startingNonStriker;
+            if (striker.player != null && strikerCrease != null)
+                striker.player.position = strikerCrease.position;
+            if (nonStriker.player != null && nonStrikerCrease != null)
+                nonStriker.player.position = nonStrikerCrease.position;
+            CompletedRuns = 0;
+            RunsOnCurrentDelivery = 0;
+            ResetRunning();
+        }
 
         public bool CallRun()
         {
