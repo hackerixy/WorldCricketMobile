@@ -7,6 +7,7 @@ namespace WorldCricket
     public sealed class CricketWicketSensor : MonoBehaviour
     {
         [SerializeField] private DeliveryScoringController scoring;
+        [SerializeField] private CricketAudioController audioController;
         public event Action<WicketKind> WicketHit;
 
         private void OnCollisionEnter(Collision collision)
@@ -17,6 +18,7 @@ namespace WorldCricket
             if (scoring.SetWicket(dismissal))
             {
                 ball.Stop();
+                if (audioController != null) audioController.PlayWicket();
                 WicketHit?.Invoke(dismissal);
             }
         }
