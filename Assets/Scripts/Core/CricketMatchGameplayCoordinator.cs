@@ -158,8 +158,6 @@ namespace WorldCricket
             if (ball != null && ball.WasHitByBat && scoring != null)
                 scoring.SetWicket(WicketKind.Caught);
             if (audioController != null) audioController.PlayCatch();
-            CricketPlayerAnimator animator = fielder != null ? fielder.GetComponent<CricketPlayerAnimator>() : null;
-            if (animator != null) animator.PlayCatch();
             if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Fielding);
         }
     }
