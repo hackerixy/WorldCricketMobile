@@ -62,7 +62,7 @@ namespace WorldCricket
                 resourceKey = "CricketAssets/player",
                 anchorName = "NonStriker Gameplay Root",
                 localPosition = Vector3.zero,
-                localEulerAngles = new Vector3(0f, 180f, 0f)
+                localEulerAngles = Vector3.zero
             },
             new CricketStaticCharacterAsset {
                 displayName = "Point Fielder - static cricket pose",
@@ -70,7 +70,7 @@ namespace WorldCricket
                 resourceKey = "CricketAssets/player",
                 anchorName = "Fielder Point Root",
                 localPosition = Vector3.zero,
-                localEulerAngles = new Vector3(0f, 180f, 0f)
+                localEulerAngles = Vector3.zero
             },
             new CricketStaticCharacterAsset {
                 displayName = "Mid-Off Fielder - static cricket pose",
@@ -78,7 +78,7 @@ namespace WorldCricket
                 resourceKey = "CricketAssets/player",
                 anchorName = "Fielder MidOff Root",
                 localPosition = Vector3.zero,
-                localEulerAngles = new Vector3(0f, 180f, 0f)
+                localEulerAngles = Vector3.zero
             },
             new CricketStaticCharacterAsset {
                 displayName = "Square-Leg Fielder - static cricket pose",
@@ -86,7 +86,7 @@ namespace WorldCricket
                 resourceKey = "CricketAssets/player",
                 anchorName = "Fielder SquareLeg Root",
                 localPosition = Vector3.zero,
-                localEulerAngles = new Vector3(0f, 180f, 0f)
+                localEulerAngles = Vector3.zero
             }
         };
 
