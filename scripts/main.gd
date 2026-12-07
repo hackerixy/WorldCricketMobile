@@ -52,10 +52,50 @@ func _build_ground() -> void:
         _box("Crease", Vector3(0, 0.09, z), Vector3(5, 0.025, 0.12), Color(0.96, 0.93, 0.82))
         for x in [-0.34, 0.0, 0.34]:
             _box("Stump", Vector3(x, 0.72, z), Vector3(0.09, 1.35, 0.09), Color(0.92, 0.88, 0.72))
-    for i in range(24):
-        var a := TAU * float(i) / 24.0
-        var stand := _box("Stadium stand", Vector3(sin(a) * 29, 1.1, cos(a) * 24), Vector3(2.5, 3, 5), Color(0.16, 0.2, 0.24))
-        stand.rotation.y = -a
+    # Three continuous seating tiers give the ground a proper stadium bowl.
+    for tier in range(3):
+        var radius_x := 28.0 + float(tier) * 2.8
+        var radius_z := 23.0 + float(tier) * 2.8
+        for i in range(48):
+            var a := TAU * float(i) / 48.0
+            var stand := _box("Stadium tier %d" % tier, Vector3(sin(a) * radius_x, 1.2 + float(tier) * 2.1, cos(a) * radius_z), Vector3(2.2, 2.0, 5.4), Color(0.13 + tier * 0.025, 0.17 + tier * 0.025, 0.22 + tier * 0.025))
+            stand.rotation.y = -a
+    # Instanced crowd: thousands of spectators without thousands of scene nodes.
+    var crowd := MultiMesh.new()
+    crowd.transform_format = MultiMesh.TRANSFORM_3D
+    crowd.use_colors = true
+    var spectator_mesh := CapsuleMesh.new()
+    spectator_mesh.radius = 0.11
+    spectator_mesh.height = 0.42
+    crowd.mesh = spectator_mesh
+    crowd.instance_count = 1800
+    for i in range(crowd.instance_count):
+        var angle := randf() * TAU
+        var tier := randi_range(0, 2)
+        var rx := 29.0 + float(tier) * 2.8
+        var rz := 24.0 + float(tier) * 2.8
+        var p := Vector3(sin(angle) * rx, 2.0 + float(tier) * 2.1, cos(angle) * rz)
+        var basis := Basis(Vector3.UP, -angle).scaled(Vector3.ONE * randf_range(0.75, 1.15))
+        crowd.set_instance_transform(i, Transform3D(basis, p))
+        crowd.set_instance_color(i, [Color(0.8,0.12,0.12), Color(0.12,0.3,0.8), Color(0.9,0.78,0.2), Color(0.9,0.9,0.88), Color(0.1,0.55,0.3)][randi_range(0,4)])
+    var crowd_node := MultiMeshInstance3D.new()
+    crowd_node.multimesh = crowd
+    var crowd_mat := StandardMaterial3D.new()
+    crowd_mat.vertex_color_use_as_albedo = true
+    crowd_mat.roughness = 1.0
+    crowd_node.material_override = crowd_mat
+    add_child(crowd_node)
+    # Four floodlight towers with bright, shadow-casting lamps.
+    for x in [-1.0, 1.0]:
+        for z in [-1.0, 1.0]:
+            var tower_pos := Vector3(x * 31.0, 12.0, z * 26.0)
+            _box("Floodlight tower", tower_pos, Vector3(0.35, 24.0, 0.35), Color(0.32,0.35,0.38))
+            var lamp := OmniLight3D.new()
+            lamp.position = tower_pos + Vector3(0, 10, 0)
+            lamp.light_color = Color(0.78, 0.86, 1.0)
+            lamp.light_energy = 2.0
+            lamp.omni_range = 48.0
+            add_child(lamp)
     _player(Vector3(0, 0, 8.4), Color(0.12, 0.28, 0.85), true)
     _player(Vector3(0, 0, -13), Color(0.82, 0.19, 0.16), false)
     for i in range(9):
@@ -86,13 +126,35 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInsta
     add_child(n)
     return n
 
+func _capsule_part(label: String, pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+    var part := MeshInstance3D.new()
+    part.name = label
+    var shape := CapsuleMesh.new()
+    shape.radius = radius
+    shape.height = height
+    part.mesh = shape
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = 0.78
+    part.material_override = material
+    part.position = pos
+    add_child(part)
+    return part
+
 func _player(pos: Vector3, shirt: Color, bat_player: bool) -> void:
-    _box("Player body", pos + Vector3(0, 1.1, 0), Vector3(0.72, 1.05, 0.42), shirt)
-    _box("Player head", pos + Vector3(0, 1.9, 0), Vector3(0.42, 0.48, 0.42), Color(0.66, 0.43, 0.29))
-    _box("Player legs", pos + Vector3(0, 0.35, 0), Vector3(0.62, 0.7, 0.4), Color(0.12, 0.13, 0.16))
+    # Layered anatomical silhouette rather than the old rectangular mannequin.
+    var skin := Color(0.63, 0.39, 0.27)
+    var trousers := Color(0.88, 0.88, 0.84)
+    _capsule_part("Cricketer torso", pos + Vector3(0, 1.22, 0), 0.31, 0.95, shirt)
+    _capsule_part("Cricketer head", pos + Vector3(0, 2.02, 0), 0.19, 0.43, skin)
+    _capsule_part("Left upper arm", pos + Vector3(-0.38, 1.35, 0), 0.105, 0.57, shirt)
+    _capsule_part("Right upper arm", pos + Vector3(0.38, 1.35, 0), 0.105, 0.57, shirt)
+    _capsule_part("Left leg", pos + Vector3(-0.16, 0.48, 0), 0.13, 0.85, trousers)
+    _capsule_part("Right leg", pos + Vector3(0.16, 0.48, 0), 0.13, 0.85, trousers)
     if bat_player:
-        var bat_mesh := _box("Bat", pos + Vector3(0.58, 0.75, -0.18), Vector3(0.16, 1.35, 0.34), Color(0.78, 0.59, 0.31))
-        bat_mesh.rotation.z = -0.22
+        var bat_mesh := _box("Willow cricket bat", pos + Vector3(0.55, 0.83, -0.18), Vector3(0.13, 1.25, 0.25), Color(0.72, 0.52, 0.27))
+        bat_mesh.rotation.z = -0.24
+        _capsule_part("Bat grip", pos + Vector3(0.55, 1.47, -0.18), 0.055, 0.3, Color(0.12,0.12,0.12))
 
 func _build_ui() -> void:
     var layer := CanvasLayer.new()
