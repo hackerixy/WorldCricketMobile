@@ -9,6 +9,7 @@ namespace WorldCricket
         [SerializeField] private DeliveryScoringController scoring;
         [SerializeField] private CricketAudioController audioController;
         [SerializeField] private RunningBetweenWickets running;
+        [SerializeField] private bool isStrikerEnd = true;
         public event Action<WicketKind> WicketHit;
 
         private void OnCollisionEnter(Collision collision)
@@ -18,14 +19,21 @@ namespace WorldCricket
 
             if (running != null && running.State == RunningState.Running)
             {
-                running.AttemptRunOut(running.CurrentStriker, true);
-                running.AttemptRunOut(running.CurrentNonStriker, true);
+                Transform runnerAtThisEnd = isStrikerEnd ?
+                    running.CurrentNonStriker : running.CurrentStriker;
+                running.AttemptRunOut(runnerAtThisEnd, true);
                 ball.Stop();
                 if (running.State == RunningState.RunOut)
                 {
                     scoring.SetWicket(WicketKind.RunOut);
                     WicketHit?.Invoke(WicketKind.RunOut);
                 }
+                return;
+            }
+
+            if (!isStrikerEnd && running != null)
+            {
+                ball.Stop();
                 return;
             }
 
