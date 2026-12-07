@@ -57,6 +57,14 @@ namespace WorldCricket
                 localEulerAngles = new Vector3(0f, 90f, 0f)
             },
             new CricketStaticCharacterAsset {
+                displayName = "Non-Striker - static cricket pose",
+                glbUrl = "https://cdn.mint.gg/owned-artifacts/f8f6283957d5f734fdc84ab9ebd9c46961d15e2f64e1cfba06ff6e372af5b0e3",
+                resourceKey = "CricketAssets/player",
+                anchorName = "NonStriker Gameplay Root",
+                localPosition = Vector3.zero,
+                localEulerAngles = new Vector3(0f, 180f, 0f)
+            },
+            new CricketStaticCharacterAsset {
                 displayName = "Point Fielder - static cricket pose",
                 glbUrl = "https://cdn.mint.gg/owned-artifacts/f8f6283957d5f734fdc84ab9ebd9c46961d15e2f64e1cfba06ff6e372af5b0e3",
                 resourceKey = "CricketAssets/player",
