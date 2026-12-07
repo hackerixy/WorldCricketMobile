@@ -1,20 +1,21 @@
 # World Cricket Mobile
 
-Mobile-first 3D cricket prototype built with Godot 4.4.1. The active game project is at the repository root. The earlier Unity prototype under `Assets/` is retained for reference and is no longer used by the iOS build workflow.
+Mobile cricket game in active Unity gameplay development, targeting iOS and Android.
 
-## Playable prototype
-- Procedurally generated 3D cricket ground, pitch, wickets, batter, bowler and fielders.
-- Two-over batting challenge with animated deliveries, timing-based shots, runs, wickets and innings completion.
-- Touch-friendly BOWL, HIT and NEW MATCH controls.
-- International team directory data is retained in the legacy prototype; team selection, licensed kits and real player assets are not yet integrated.
+## Current development target
+- Unity **2022.3.62f1** project under `Assets/`, `Packages/` and `ProjectSettings/`.
+- Gameplay foundation includes match rules/state, pitch wear and ball physics, batting timing and swipe input, bowling line/length, fielder pursuit, wicketkeeping, running between wickets, boundary scoring, umpire decisions, match scoring, a runtime score HUD, camera director, audio hooks and animator bridges.
+- Setup and integration notes: [Unity Foundation](Documentation/UNITY_FOUNDATION.md).
 
-## iOS build
-GitHub Actions installs Godot 4.4.1 and matching export templates on macOS, exports an Xcode project, builds with signing disabled and packages an unsigned IPA artifact. Open **Actions → Build unsigned iOS IPA** and download `WorldCricketMobile-unsigned-IPA` after a successful run.
+## Legacy playable prototype and iOS export
+The Godot 4.4.1 project at the repository root (`project.godot`, `scenes/`, `scripts/`) is retained as a legacy prototype. The existing **Build unsigned iOS IPA** GitHub Actions workflow exports this Godot project only. Its IPA is not a build of the Unity game.
 
-An unsigned IPA cannot be installed directly on a normal iPhone. It needs signing with an Apple certificate or a compatible sideloading workflow.
+An unsigned IPA cannot be installed directly on a normal iPhone. It requires signing or a compatible sideloading workflow.
 
-## Scope
-This is a playable early vertical slice, not a finished Real Cricket-scale game. Online multiplayer/backend, full bowling and fielding AI, player animations/models, team selection, tournaments, career mode, commentary/audio, licensed assets and device QA remain future work.
+## Honest development status
+The Unity gameplay code is still an engineering foundation, not a finished Real Cricket-scale game. It has not yet been compiled in the Unity Editor or tested on a device. The repository still needs an authored Unity match scene, high-quality player/stadium/kit assets, rigged animation clips, production UI, tuned audio content, complete cricket-law adjudication, full fielding/keeper/throwing interactions, tournaments/career/online play, performance profiling and an authenticated Unity iOS build pipeline.
 
-## Local development
-Install Godot 4.4.1 and open this folder as a project. Main scene: `scenes/Main.tscn`.
+Performance figures in the Unity documentation are targets, not measured results. Do not treat the legacy Godot IPA as a verified Unity build.
+
+## Unity setup
+Open the repository in Unity **2022.3.62f1**. Assign the ScriptableObject profiles and scene references described in `Documentation/UNITY_FOUNDATION.md` before entering Play mode.
