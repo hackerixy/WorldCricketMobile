@@ -73,7 +73,7 @@ These are initial heuristics, not measured device results. Measure on real devic
 - CricketPracticeMatchFlow wires the T20/ODI/Test mode selector, bowl button, batting modifiers, umpire decision, innings transitions and Test declarations into the generated practice scene.
 - MatchManager tracks toss choice, innings totals, final-innings chase targets, Test follow-on choice, declarations and a scheduled-overs draw limit.
 - MatchSetupController provides menu-facing match start, toss, innings transition and declaration calls.
-- DRS, complete MCC-law adjudication, run-out throws and complete stump/crease adjudication, authored animation clips/rigs, final broadcast presentation, networking, and a calibrated Test session/over-rate system remain outstanding.
+- DRS, complete MCC-law adjudication, run-out throws and complete stump/crease adjudication, batter replacement/rosters after dismissals, authored animation clips/rigs, final broadcast presentation, networking, and a calibrated Test session/over-rate system remain outstanding.
 
 ## Phase 1 setup
 1. Create MatchRules_T20, MatchRules_ODI and MatchRules_Test assets from Create > World Cricket > Match Rules.
