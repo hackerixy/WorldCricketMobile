@@ -41,6 +41,7 @@ namespace WorldCricket
         {
             if (bowlButton != null) bowlButton.onClick.AddListener(BowlNextDelivery);
             if (runButton != null) runButton.onClick.AddListener(CallRun);
+            if (running != null) running.ResetForNewMatch();
             if (matchSetup == null || !matchSetup.StartNewMatchWithRandomToss(0, true))
             {
                 SetStatus("Match setup failed. Check the match rules and pitch assets.");
