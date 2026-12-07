@@ -15,6 +15,11 @@ namespace WorldCricket
         [SerializeField] private string movementParameter = "MoveSpeed";
         [SerializeField] private string deliverySpeedParameter = "DeliverySpeed";
 
+        private void Awake()
+        {
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+        }
+
         public void PlayShot(ShotZone zone, TimingResult timing)
         {
             if (animator == null) return;
