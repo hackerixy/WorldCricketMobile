@@ -200,10 +200,13 @@ namespace WorldCricket.Editor
                 "TEST", Vector2.zero, Vector2.zero, new Vector2(288f, -24f), new Vector2(120f, 58f), 22);
             t20Button.GetComponent<RectTransform>().anchorMin = new Vector2(0f, 1f);
             t20Button.GetComponent<RectTransform>().anchorMax = new Vector2(0f, 1f);
+            t20Button.GetComponent<RectTransform>().pivot = new Vector2(0f, 1f);
             odiButton.GetComponent<RectTransform>().anchorMin = new Vector2(0f, 1f);
             odiButton.GetComponent<RectTransform>().anchorMax = new Vector2(0f, 1f);
+            odiButton.GetComponent<RectTransform>().pivot = new Vector2(0f, 1f);
             testButton.GetComponent<RectTransform>().anchorMin = new Vector2(0f, 1f);
             testButton.GetComponent<RectTransform>().anchorMax = new Vector2(0f, 1f);
+            testButton.GetComponent<RectTransform>().pivot = new Vector2(0f, 1f);
             MatchModeSelectionController modeSelection = matchSystems.AddComponent<MatchModeSelectionController>();
             SetReference(modeSelection, "practiceFlow", practiceFlow);
             SetReference(modeSelection, "t20Rules", rules);
