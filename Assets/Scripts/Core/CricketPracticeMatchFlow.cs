@@ -130,7 +130,8 @@ namespace WorldCricket
 
         public void CallRun()
         {
-            if (!deliveryActive || ball == null || !ball.WasHitByBat ||
+            if (!deliveryActive || ball == null || ball.Body == null || ball.Body.isKinematic ||
+                ball.SpeedKmh < 3f || !ball.WasHitByBat ||
                 coordinator == null || running == null) return;
             if (coordinator.CallRun())
             {
@@ -143,7 +144,7 @@ namespace WorldCricket
         {
             RefreshCurrentStriker();
             SetRunButton(deliveryActive && ball != null && ball.WasHitByBat &&
-                         ball.Body != null && !ball.Body.isKinematic);
+                         ball.Body != null && !ball.Body.isKinematic && ball.SpeedKmh >= 3f);
             SetStatus("RUN COMPLETED — call again to turn for another.");
         }
 
