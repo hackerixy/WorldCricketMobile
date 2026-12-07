@@ -21,7 +21,7 @@ namespace WorldCricket
             CricketBallController ball = other.GetComponentInParent<CricketBallController>();
             if (ball == null || scoring == null || !ball.TryRegisterBoundary()) return;
 
-            int runs = ball.HasBouncedSinceBatImpact ? 4 : 6;
+            int runs = ball.WasHitByBat && !ball.HasBouncedSinceBatImpact ? 6 : 4;
             bool scored = ball.WasHitByBat ? scoring.AddBatRuns(runs) : scoring.AddExtras(runs);
             if (scored)
             {
