@@ -48,6 +48,19 @@ namespace WorldCricket
             if (bowlButton != null) bowlButton.onClick.RemoveListener(BowlNextDelivery);
         }
 
+        public bool SelectMatchFormat(MatchRulesProfile rules)
+        {
+            if (deliveryActive || matchManager == null || matchSetup == null || rules == null)
+                return false;
+            if (!matchManager.ConfigureRules(rules, matchManager.Pitch)) return false;
+            if (ball != null && ball.Body != null) ball.Stop();
+            bool started = matchSetup.StartNewMatchWithRandomToss(0, true);
+            SetButton(started);
+            SetStatus(started ? rules.displayName + " practice ready. Tap BOWL, then swipe to hit." :
+                "Could not start " + rules.displayName + " match.");
+            return started;
+        }
+
         public void BowlNextDelivery()
         {
             if (deliveryActive || matchManager == null ||
