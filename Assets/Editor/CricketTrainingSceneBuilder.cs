@@ -74,6 +74,9 @@ namespace WorldCricket.Editor
             ballObject.transform.localScale = Vector3.one * 0.073f;
             SphereCollider ballCollider = ballObject.GetComponent<SphereCollider>();
             ballCollider.radius = 0.5f;
+            Material ballMaterial = CreateBallMaterial();
+            Renderer ballRenderer = ballObject.GetComponent<Renderer>();
+            if (ballRenderer != null) ballRenderer.sharedMaterial = ballMaterial;
             Rigidbody body = ballObject.AddComponent<Rigidbody>();
             body.mass = 0.156f;
             CricketBallController ball = ballObject.AddComponent<CricketBallController>();
@@ -244,6 +247,22 @@ namespace WorldCricket.Editor
             EditorUtility.SetDirty(bowlingAI);
             EditorUtility.SetDirty(shotBook);
             AssetDatabase.SaveAssets();
+        }
+
+        private static Material CreateBallMaterial()
+        {
+            const string path = "Assets/Settings/Materials/CricketBall.mat";
+            string directory = Path.GetDirectoryName(path);
+            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null) return material;
+            Shader shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            material = new Material(shader);
+            material.name = "Cricket Ball - Red Leather";
+            material.color = new Color(0.62f, 0.035f, 0.045f, 1f);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
 
         private static T CreateAsset<T>(string path) where T : ScriptableObject
