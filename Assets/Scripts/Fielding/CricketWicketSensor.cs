@@ -25,7 +25,6 @@ namespace WorldCricket
                 ball.Stop();
                 if (running.State == RunningState.RunOut)
                 {
-                    scoring.SetWicket(WicketKind.RunOut);
                     WicketHit?.Invoke(WicketKind.RunOut);
                 }
                 return;
