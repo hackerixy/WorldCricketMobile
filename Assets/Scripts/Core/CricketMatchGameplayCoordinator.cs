@@ -116,6 +116,11 @@ namespace WorldCricket
 
             battingController = newBatter;
             battingInput = newInput;
+            if (newInput != null)
+            {
+                CricketPlayerAnimator currentAnimator = newInput.GetComponent<CricketPlayerAnimator>();
+                if (currentAnimator != null) batterAnimator = currentAnimator;
+            }
 
             if (battingInput != null)
             {
