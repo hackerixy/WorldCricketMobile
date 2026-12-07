@@ -53,6 +53,7 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 - FieldingUnitProfile and FielderController provide landing-point pursuit, catch attempts and ground-ball collection.
 - FieldingFormationProfile and FieldingFormationController provide named positions and powerplay outside-circle limits.
 - BattingAIController and BowlingAIController provide configurable single-player opponents using the shared delivery and contact systems.
+- CareerProgressionController persists wins, losses, ties, draws, total runs and highest team total using PlayerPrefs, with migration from the previous save key.
 - CricketPlayerAnimator exposes common animator parameters for shot timing, bowling, catching and runner movement.
 - WicketKeeperProfile and WicketKeeperController provide basic keeper tracking, takes and stumping-opportunity events.
 - RunningBetweenWickets coordinates crease-to-crease runs, accelerated runner movement and run-out windows.
@@ -61,7 +62,7 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 - BoundaryScoringController awards four after a bounce and six on the full.
 - MatchHudController provides a runtime score overlay; CricketCameraDirector supplies anchor-based broadcast/action views; CricketAudioController consumes ball events.
 - MatchManager tracks toss choice, innings totals, final-innings chase targets, Test follow-on choice, declarations and a scheduled-overs draw limit.
-- DRS, complete MCC-law adjudication, run-out stump/crease sensor integration, player animation, presentation, networking, and a calibrated Test session/over-rate system remain outstanding.
+- DRS, complete MCC-law adjudication, run-out stump/crease sensor integration, authored animation clips/rigs, final broadcast presentation, networking, and a calibrated Test session/over-rate system remain outstanding.
 
 ## Phase 1 setup
 1. Create MatchRules_T20, MatchRules_ODI and MatchRules_Test assets from Create > World Cricket > Match Rules.
