@@ -8,6 +8,7 @@ namespace WorldCricket
     public sealed class BoundaryScoringController : MonoBehaviour
     {
         [SerializeField] private DeliveryScoringController scoring;
+        [SerializeField] private CricketAudioController audioController;
         public event Action<int> BoundaryAwarded;
 
         private void Awake()
@@ -26,6 +27,7 @@ namespace WorldCricket
             if (scored)
             {
                 ball.Stop();
+                if (audioController != null) audioController.PlayBoundary();
                 BoundaryAwarded?.Invoke(runs);
             }
         }
