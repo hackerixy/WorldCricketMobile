@@ -54,7 +54,7 @@ namespace WorldCricket
             float lateral = line == BowlingLine.OffStump ? -0.11f :
                 line == BowlingLine.MiddleStump ? 0f :
                 line == BowlingLine.LegStump ? 0.11f :
-                line == BowlingLine.WideOff ? -0.48f : 0.48f;
+                line == BowlingLine.WideOff ? -1.25f : 1.25f;
 
             float distance = (length == BowlingLength.Yorker ? 0.45f :
                 length == BowlingLength.Full ? 1.65f :
