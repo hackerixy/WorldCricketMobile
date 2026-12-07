@@ -44,6 +44,9 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 \
             "https://cdn.mint.gg/owned-artifacts/33afbec3b3903ae161ae74dcec450c8b2371a055ce164aee385ffa5256a8f433" \
             -o Assets/Resources/CricketAssets/umpire.bytes
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://cdn.mint.gg/owned-artifacts/f8f6283957d5f734fdc84ab9ebd9c46961d15e2f64e1cfba06ff6e372af5b0e3" \
+            -o Assets/Resources/CricketAssets/player.bytes
           for asset in Assets/Resources/CricketAssets/*.bytes; do
             test -s "$asset"
             magic="$(head -c 4 "$asset")"
