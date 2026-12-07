@@ -67,13 +67,11 @@ jobs:
             exit 1
           fi
           sed -i '' "s/application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM_ID\"/" export_presets.cfg
+          rm -rf build/ios/WorldCricket build/ios/WorldCricket.xcodeproj
           mkdir -p build/ios
           GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
-          "$GODOT" --headless --path . --export-release "iOS" build/ios/WorldCricket.zip
-          test -s build/ios/WorldCricket.zip
-          mkdir -p build/ios/unpacked
-          ditto -x -k build/ios/WorldCricket.zip build/ios/unpacked
-          PROJECT="$(find build/ios/unpacked -maxdepth 6 -name '*.xcodeproj' -type d -print -quit)"
+          "$GODOT" --headless --path . --export-release "iOS" build/ios/WorldCricket
+          PROJECT="$(find build/ios -maxdepth 6 -name '*.xcodeproj' -type d -print -quit)"
           if [[ -z "$PROJECT" ]]; then
             echo "Godot export did not contain an Xcode project. Export contents:" >&2
             find build/ios/unpacked -maxdepth 4 -print >&2
