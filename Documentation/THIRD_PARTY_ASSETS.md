@@ -22,6 +22,7 @@ The Unity project uses the following free asset sources. Keep this file with the
 ## Cricket player figures — Mint
 
 - Batsman: https://mint.gg/free-3d-models/cricket-batsman-character
+- General cricket player (used for three fielders): https://mint.gg/free-3d-models/cricket-player-character
 - Bowler: https://mint.gg/free-3d-models/cricket-bowler-character
 - Wicketkeeper: https://mint.gg/free-3d-models/cricket-wicketkeeper-character
 - Umpire: https://mint.gg/free-3d-models/cricket-umpire-character
