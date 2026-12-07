@@ -174,6 +174,18 @@ namespace WorldCricket.Editor
             SetReference(wicketSensor, "scoring", scoring);
             SetReference(wicketSensor, "audioController", audioController);
             SetReference(wicketSensor, "running", running);
+            SetBool(wicketSensor, "isStrikerEnd", true);
+
+            GameObject bowlerEndWicketObject = new GameObject("Bowler-End Run-Out Sensor");
+            bowlerEndWicketObject.transform.position = new Vector3(0.5f, 0.36f, 9f);
+            BoxCollider bowlerEndWicketCollider = bowlerEndWicketObject.AddComponent<BoxCollider>();
+            bowlerEndWicketCollider.size = new Vector3(0.25f, 0.72f, 0.08f);
+            CricketWicketSensor bowlerEndWicketSensor =
+                bowlerEndWicketObject.AddComponent<CricketWicketSensor>();
+            SetReference(bowlerEndWicketSensor, "scoring", scoring);
+            SetReference(bowlerEndWicketSensor, "audioController", audioController);
+            SetReference(bowlerEndWicketSensor, "running", running);
+            SetBool(bowlerEndWicketSensor, "isStrikerEnd", false);
 
             GameObject keeperRoot = new GameObject("Wicketkeeper Gameplay Root");
             keeperRoot.transform.position = new Vector3(0f, 0f, -4.2f);
