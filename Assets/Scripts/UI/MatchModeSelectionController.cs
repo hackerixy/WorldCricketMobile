@@ -37,20 +37,20 @@ namespace WorldCricket
 
         public void SelectT20()
         {
-            if (declareButton != null) declareButton.gameObject.SetActive(false);
-            Select(t20Rules);
+            if (Select(t20Rules) && declareButton != null)
+                declareButton.gameObject.SetActive(false);
         }
 
         public void SelectODI()
         {
-            if (declareButton != null) declareButton.gameObject.SetActive(false);
-            Select(odiRules);
+            if (Select(odiRules) && declareButton != null)
+                declareButton.gameObject.SetActive(false);
         }
 
         public void SelectTest()
         {
-            if (declareButton != null) declareButton.gameObject.SetActive(true);
-            Select(testRules);
+            if (Select(testRules) && declareButton != null)
+                declareButton.gameObject.SetActive(true);
         }
 
         public void DeclareInnings()
@@ -58,10 +58,10 @@ namespace WorldCricket
             if (practiceFlow != null) practiceFlow.DeclareCurrentInnings();
         }
 
-        private void Select(MatchRulesProfile rules)
+        private bool Select(MatchRulesProfile rules)
         {
-            if (practiceFlow != null && rules != null)
-                practiceFlow.SelectMatchFormat(rules);
+            return practiceFlow != null && rules != null &&
+                   practiceFlow.SelectMatchFormat(rules);
         }
     }
 }
