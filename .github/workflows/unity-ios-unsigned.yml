@@ -15,6 +15,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate Unity license secret
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::Add the Unity license file as the repository Actions secret UNITY_LICENSE before running this workflow."
+            exit 1
+          fi
+
       - name: Download free CC0 cricket assets
         shell: bash
         run: |
@@ -35,16 +44,15 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 \
             "https://cdn.mint.gg/owned-artifacts/33afbec3b3903ae161ae74dcec450c8b2371a055ce164aee385ffa5256a8f433" \
             -o Assets/Resources/CricketAssets/umpire.glb.bytes
+          for asset in Assets/Resources/CricketAssets/*.glb.bytes; do
+            test -s "$asset"
+            magic="$(head -c 4 "$asset")"
+            if [ "$magic" != "glTF" ]; then
+              echo "::error::Downloaded file is not a valid GLB: $asset"
+              exit 1
+            fi
+          done
           du -h Assets/Resources/CricketAssets/*
-
-      - name: Validate Unity license secret
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-        run: |
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::error::Add the Unity license file as the repository Actions secret UNITY_LICENSE before running this workflow."
-            exit 1
-          fi
 
       - name: Build Unity iOS Xcode project
         uses: game-ci/unity-builder@v4
