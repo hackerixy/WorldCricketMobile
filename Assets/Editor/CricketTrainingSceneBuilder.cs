@@ -307,7 +307,7 @@ namespace WorldCricket.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
-            Debug.Log("Created playable cricket practice scene with CC0 environment, static player models, batting input, bowling AI and match scoring.");
+            Debug.Log("Generated cricket practice scene with CC0 environment, static player models, batting input, bowling AI and match scoring. Verify in Unity Play Mode.");
         }
 
         private static void ConfigureProfiles(MatchRulesProfile rules, MatchRulesProfile odiRules,
