@@ -54,6 +54,9 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 - WicketKeeperProfile and WicketKeeperController provide basic keeper tracking, takes and stumping-opportunity events.
 - RunningBetweenWickets coordinates crease-to-crease runs, accelerated runner movement and run-out windows.
 - UmpireRulesEngine and DeliveryScoringController provide a first-pass delivery decision and single-result scoring bridge.
+- CricketMatchGameplayCoordinator wires delivery start/release, batting contact, fielder reactions, running, keeper events and scoring.
+- BoundaryScoringController awards four after a bounce and six on the full.
+- MatchHudController provides a runtime score overlay; CricketCameraDirector supplies anchor-based broadcast/action views; CricketAudioController consumes ball events.
 - MatchManager tracks toss choice, innings totals, final-innings chase targets, Test follow-on choice, declarations and a scheduled-overs draw limit.
 - DRS, complete MCC-law adjudication, run-out stump/crease sensor integration, player animation, presentation, networking, and a calibrated Test session/over-rate system remain outstanding.
 
@@ -67,7 +70,9 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 7. Add DeliveryScoringController to a match object and assign MatchManager. Call Begin() before a delivery; add bat runs/extras and dismissal outcomes as gameplay resolves; call Complete(UmpireDecision) once the ball is dead. A DeadBall decision cancels the delivery without scoring.
 8. Add BowlingDeliveryProfile assets from Create > World Cricket > Bowling > Delivery Profile. Put BowlingController on the bowler, assign a release Transform and batter reference, then call Deliver(ball, line, length).
 9. Add FieldingUnitProfile assets from Create > World Cricket > Fielding > Unit Profile. Add FielderController to fielders, optionally add a NavMeshAgent and bake a NavMesh. Call ReactToBall(ball) when a ball is struck.
-10. Add ShotBookProfile assets and a BattingController to the batter. The current shot API is code-driven; connect it to input and contact prediction before playtesting.
+10. Add ShotBookProfile assets, BattingController and BattingInputController to the batter; assign the ball and bat contact point. Swipe/tap input is evaluated against predicted contact time.
+11. Add CricketMatchGameplayCoordinator and assign scoring, bowling, batting input, runners, keeper, fielders and ball. Use BeginDelivery(), ReleaseDelivery(), CallRun(), and CompleteDelivery() to drive the delivery lifecycle.
+12. Add a trigger collider around the boundary with BoundaryScoringController, and assign DeliveryScoringController. Add MatchHudController to a scene object and assign MatchManager. Add CricketCameraDirector to the gameplay camera and assign view anchors. Add CricketAudioController to an audio object and assign audio sources/clips.
 
 ## Known scope
 The repository still contains an older prototype bootstrap and legacy CricketMatch script. They are not yet wired to this new manager. Replace the prototype scene and migrate UI/gameplay flow in a controlled follow-up so there are no two competing match authorities. The new gameplay scripts have not yet been compiled in a Unity Editor or device-tested. Bowling targets, umpire checks, keeper reactions and fielder pursuit are initial gameplay approximations and require scene-scale calibration, animation integration and playtesting. Test match timing currently uses a scheduled legal-ball budget, not a complete over-rate, weather, interval or session stoppage simulation. The existing iOS unsigned workflow is for the legacy Godot project, not this Unity project.
