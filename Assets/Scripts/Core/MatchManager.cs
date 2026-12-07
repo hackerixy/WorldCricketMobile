@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+
 namespace WorldCricket
 {
     public enum MatchState { Uninitialized, Toss, InningsBreak, DeliveryReady, BallInPlay, DeliveryReview, InningsComplete, MatchComplete }
@@ -17,7 +19,7 @@ namespace WorldCricket
         public bool IsLegal { get { return kind == DeliveryKind.Legal || kind == DeliveryKind.Bye || kind == DeliveryKind.LegBye; } }
     }
 
-    /// <summary>Owns match progression and scoring; independent of rendering and ball simulation.</summary>
+    /// <summary>Single authority for innings scoring, targets, team totals and match completion.</summary>
     public sealed class MatchManager : MonoBehaviour
     {
         [Header("Data")]
@@ -34,10 +36,16 @@ namespace WorldCricket
         [SerializeField] private int totalWides;
         [SerializeField] private int totalNoBalls;
 
+        private readonly List<int> teamZeroInnings = new List<int>();
+        private readonly List<int> teamOneInnings = new List<int>();
+        private bool currentInningsRecorded;
+
         public event Action<MatchState> StateChanged;
         public event Action<int, int, int> ScoreChanged;
         public event Action<DeliveryResult> DeliveryCompleted;
         public event Action<int> InningsCompleted;
+        public event Action<int> TargetChanged;
+        public event Action<int> MatchResult; // 0/1 winner, -1 tie
         public event Action MatchCompleted;
 
         public MatchState State { get { return state; } }
@@ -48,9 +56,15 @@ namespace WorldCricket
         public int Runs { get { return runs; } }
         public int Wickets { get { return wickets; } }
         public int LegalBalls { get { return legalBalls; } }
+        public int TotalWides { get { return totalWides; } }
+        public int TotalNoBalls { get { return totalNoBalls; } }
         public int CompletedOvers { get { return legalBalls / 6; } }
         public int BallsInOver { get { return legalBalls % 6; } }
         public string OversText { get { return CompletedOvers + "." + BallsInOver; } }
+        public int Target { get; private set; }
+        public int RunsRequired { get { return Target > 0 ? Mathf.Max(0, Target - runs) : 0; } }
+        public int TeamZeroTotal { get { return Sum(teamZeroInnings); } }
+        public int TeamOneTotal { get { return Sum(teamOneInnings); } }
         public float PitchWear { get; private set; }
 
         private void Awake()
@@ -65,10 +79,14 @@ namespace WorldCricket
         public void InitializeMatch()
         {
             if (!enabled) return;
+            teamZeroInnings.Clear();
+            teamOneInnings.Clear();
             inningsNumber = 1;
             battingTeamIndex = 0;
-            ResetInningsScore();
+            Target = 0;
             PitchWear = 0f;
+            currentInningsRecorded = false;
+            ResetInningsScore();
             SetState(MatchState.Toss);
         }
 
@@ -76,6 +94,7 @@ namespace WorldCricket
         {
             if (state != MatchState.Toss && state != MatchState.InningsBreak) return;
             ResetInningsScore();
+            currentInningsRecorded = false;
             SetState(MatchState.DeliveryReady);
         }
 
@@ -88,14 +107,19 @@ namespace WorldCricket
 
         public void RegisterPitchImpact(Vector3 impactPoint, float intensity = 1f)
         {
+            if (rules == null) return;
             PitchWear = Mathf.Clamp01(PitchWear + rules.wearPerPitchImpact * Mathf.Max(0f, intensity));
         }
 
         public void RegisterOverCompleted()
         {
-            PitchWear = Mathf.Clamp01(PitchWear + rules.wearPerOver);
+            if (rules != null) PitchWear = Mathf.Clamp01(PitchWear + rules.wearPerOver);
         }
 
+        /// <summary>
+        /// extraRuns excludes the automatic one-run penalty for a wide/no-ball.
+        /// Runs from completed running are supplied as batRuns or extraRuns by the scorer.
+        /// </summary>
         public bool ResolveDelivery(DeliveryResult result)
         {
             if (state != MatchState.BallInPlay) return false;
@@ -115,14 +139,23 @@ namespace WorldCricket
             }
 
             runs += deliveryRuns;
-            if (result.wicket != WicketKind.None) wickets = Mathf.Min(rules.wicketsPerInnings, wickets + 1);
+            if (result.wicket != WicketKind.None)
+                wickets = Mathf.Min(rules.wicketsPerInnings, wickets + 1);
             if (result.IsLegal) legalBalls++;
 
             DeliveryCompleted?.Invoke(result);
             ScoreChanged?.Invoke(runs, wickets, legalBalls);
 
+            if (Target > 0 && runs >= Target)
+            {
+                RecordCurrentInnings();
+                CompleteMatchWithResult(battingTeamIndex);
+                return true;
+            }
+
             if (IsInningsOver())
             {
+                RecordCurrentInnings();
                 SetState(MatchState.InningsComplete);
                 InningsCompleted?.Invoke(inningsNumber);
                 return true;
@@ -137,18 +170,45 @@ namespace WorldCricket
         {
             if (state != MatchState.InningsComplete) return;
             int maximumInnings = Mathf.Max(1, rules.inningsPerTeam) * 2;
-            if (inningsNumber >= maximumInnings) { CompleteMatch(); return; }
+            if (inningsNumber >= maximumInnings)
+            {
+                int result = TeamZeroTotal == TeamOneTotal ? -1 :
+                    TeamZeroTotal > TeamOneTotal ? 0 : 1;
+                CompleteMatchWithResult(result);
+                return;
+            }
+
             inningsNumber++;
-            battingTeamIndex = 1 - battingTeamIndex;
+            battingTeamIndex = (inningsNumber - 1) % 2;
             ResetInningsScore();
+            currentInningsRecorded = false;
+            UpdateTargetForCurrentInnings();
             SetState(MatchState.InningsBreak);
         }
 
         public void CompleteMatch()
         {
             if (state == MatchState.MatchComplete) return;
-            SetState(MatchState.MatchComplete);
-            MatchCompleted?.Invoke();
+            int result = TeamZeroTotal == TeamOneTotal ? -1 :
+                TeamZeroTotal > TeamOneTotal ? 0 : 1;
+            CompleteMatchWithResult(result);
+        }
+
+        private void UpdateTargetForCurrentInnings()
+        {
+            List<int> own = battingTeamIndex == 0 ? teamZeroInnings : teamOneInnings;
+            List<int> opposition = battingTeamIndex == 0 ? teamOneInnings : teamZeroInnings;
+            Target = 0;
+            if (own.Count < opposition.Count)
+                Target = Mathf.Max(1, Sum(opposition) - Sum(own) + 1);
+            TargetChanged?.Invoke(Target);
+        }
+
+        private void RecordCurrentInnings()
+        {
+            if (currentInningsRecorded) return;
+            (battingTeamIndex == 0 ? teamZeroInnings : teamOneInnings).Add(runs);
+            currentInningsRecorded = true;
         }
 
         private bool IsInningsOver()
@@ -162,6 +222,22 @@ namespace WorldCricket
         {
             runs = wickets = legalBalls = totalWides = totalNoBalls = 0;
             ScoreChanged?.Invoke(runs, wickets, legalBalls);
+        }
+
+        private void CompleteMatchWithResult(int winner)
+        {
+            if (state == MatchState.MatchComplete) return;
+            Target = 0;
+            SetState(MatchState.MatchComplete);
+            MatchResult?.Invoke(winner);
+            MatchCompleted?.Invoke();
+        }
+
+        private static int Sum(List<int> values)
+        {
+            int total = 0;
+            for (int i = 0; i < values.Count; i++) total += values[i];
+            return total;
         }
 
         private void SetState(MatchState next)
