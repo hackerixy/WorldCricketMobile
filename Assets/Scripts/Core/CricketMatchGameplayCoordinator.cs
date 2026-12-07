@@ -74,7 +74,11 @@ namespace WorldCricket
 
         public bool ReleaseDelivery(BowlingLine line, BowlingLength length)
         {
-            if (bowling == null || matchBall == null) return false;
+            if (bowling == null || matchBall == null)
+            {
+                if (scoring != null) scoring.Reset();
+                return false;
+            }
             bool released = bowling.Deliver(matchBall, line, length);
             if (!released && scoring != null) scoring.Reset();
             else if (released && cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.BallFlight);
@@ -84,9 +88,10 @@ namespace WorldCricket
         /// <summary>Call after a bat strike so all fielders react to the live ball.</summary>
         public void NotifyBallStruck()
         {
-            if (matchBall == null || fielders == null) return;
-            foreach (FielderController fielder in fielders)
-                if (fielder != null) fielder.ReactToBall(matchBall);
+            if (matchBall == null) return;
+            if (fielders != null)
+                foreach (FielderController fielder in fielders)
+                    if (fielder != null) fielder.ReactToBall(matchBall);
             if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.BallFlight);
         }
 
