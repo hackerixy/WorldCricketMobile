@@ -162,7 +162,6 @@ namespace WorldCricket
 
         private void OnRunOut(Transform runner)
         {
-            if (scoring != null) scoring.SetWicket(WicketKind.RunOut);
             if (audioController != null) audioController.PlayWicket();
             if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Fielding);
         }
