@@ -54,6 +54,17 @@ jobs:
           done
           du -h Assets/Resources/CricketAssets/*
 
+      - name: Run Unity edit-mode regression tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f1
+          testMode: EditMode
+          artifactsPath: artifacts/unity-tests
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build Unity iOS Xcode project
         uses: game-ci/unity-builder@v4
         env:
