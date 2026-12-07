@@ -83,6 +83,18 @@ namespace WorldCricket
             pitchWearMap = wearMap;
         }
 
+        /// <summary>Applies per-delivery movement settings before launch.</summary>
+        public void ConfigureBowling(
+            SwingMode swing, float swingStrength,
+            SpinDelivery spin, float rpm, float spinStrength)
+        {
+            swingMode = swing;
+            swingAmount = Mathf.Clamp01(swingStrength);
+            spinDelivery = spin;
+            spinRpm = Mathf.Clamp(rpm, 0f, 4000f);
+            spinAmount = Mathf.Clamp01(spinStrength);
+        }
+
         public void Launch(Vector3 origin, Vector3 direction, float? overrideSpeedKmh = null)
         {
             transform.position = origin;
