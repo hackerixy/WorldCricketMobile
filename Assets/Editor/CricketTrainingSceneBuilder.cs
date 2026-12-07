@@ -72,6 +72,7 @@ namespace WorldCricket.Editor
             GameObject batterRoot = new GameObject("Batter Gameplay Root");
             batterRoot.transform.position = new Vector3(0f, 0f, -2.5f);
             BattingController batting = batterRoot.AddComponent<BattingController>();
+            CricketPlayerAnimator batterAnimator = batterRoot.AddComponent<CricketPlayerAnimator>();
             SetReference(batting, "shotBook", shotBook);
             SetFloat(batting, "confidence", 100f);
             SetFloat(batting, "startingConfidence", 100f);
@@ -80,6 +81,7 @@ namespace WorldCricket.Editor
             GameObject bowlerRoot = new GameObject("Bowler Gameplay Root");
             bowlerRoot.transform.position = new Vector3(0f, 0f, 8f);
             bowlerRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            CricketPlayerAnimator bowlerAnimator = bowlerRoot.AddComponent<CricketPlayerAnimator>();
             Transform releasePoint = CreateAnchor(bowlerRoot.transform, "Bowler Release Point", new Vector3(0f, 1.9f, 0f));
 
             GameObject ballObject = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -148,6 +150,7 @@ namespace WorldCricket.Editor
             keeperRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             Transform gloves = CreateAnchor(keeperRoot.transform, "Keeper Gloves", new Vector3(0f, 0.9f, 0f));
             WicketKeeperController wicketKeeper = keeperRoot.AddComponent<WicketKeeperController>();
+            CricketPlayerAnimator keeperAnimator = keeperRoot.AddComponent<CricketPlayerAnimator>();
             SetReference(wicketKeeper, "profile", keeperProfile);
             SetReference(wicketKeeper, "gloves", gloves);
             SetReference(wicketKeeper, "stumps", wicketObject.transform);
@@ -216,6 +219,9 @@ namespace WorldCricket.Editor
             SetReference(coordinator, "battingInput", battingInput);
             SetReference(coordinator, "matchBall", ball);
             SetReference(coordinator, "battingController", batting);
+            SetReference(coordinator, "batterAnimator", batterAnimator);
+            SetReference(coordinator, "bowlerAnimator", bowlerAnimator);
+            SetReference(coordinator, "wicketKeeperAnimator", keeperAnimator);
             SetReference(coordinator, "cameraDirector", cameraDirector);
             SetReference(coordinator, "audioController", audioController);
             SetReference(coordinator, "wicketKeeper", wicketKeeper);
@@ -616,7 +622,9 @@ namespace WorldCricket.Editor
             GameObject root = new GameObject(name);
             root.transform.position = position;
             FielderController fielder = root.AddComponent<FielderController>();
+            CricketPlayerAnimator animator = root.AddComponent<CricketPlayerAnimator>();
             SetReference(fielder, "profile", profile);
+            SetReference(fielder, "playerAnimator", animator);
             SetFloat(fielder, "groundHeight", 0f);
             SetBool(fielder, "useNavMesh", false);
             return fielder;
