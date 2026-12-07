@@ -7,22 +7,29 @@ permissions:
   contents: read
 
 jobs:
-  build-ios:
-    name: Unity iOS export and unsigned IPA
-    runs-on: macos-14
-    timeout-minutes: 90
+  unity-export:
+    name: Test Unity project and export Xcode project
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
-      - name: Validate Unity license secret
+      - name: Validate Unity Personal secrets
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::error::Add the Unity license file as the repository Actions secret UNITY_LICENSE before running this workflow."
-            exit 1
-          fi
+          set -euo pipefail
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing repository Actions secret: $name"
+              exit 1
+            fi
+          done
 
       - name: Download free CC0 cricket assets
         shell: bash
@@ -66,8 +73,6 @@ jobs:
           for sound in Assets/Resources/CricketAudio/*.mp3; do
             test -s "$sound"
           done
-          du -h Assets/Resources/CricketAudio/*
-
           for asset in Assets/Resources/CricketAssets/*.bytes; do
             test -s "$asset"
             magic="$(head -c 4 "$asset")"
@@ -76,7 +81,6 @@ jobs:
               exit 1
             fi
           done
-          du -h Assets/Resources/CricketAssets/*
 
       - name: Run Unity edit-mode regression tests
         uses: game-ci/unity-test-runner@v4
@@ -91,7 +95,7 @@ jobs:
           artifactsPath: artifacts/unity-tests
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Unity iOS Xcode project
+      - name: Export Unity iOS Xcode project
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -105,14 +109,34 @@ jobs:
           buildName: WorldCricketMobile
           buildMethod: WorldCricket.Editor.WorldCricketBuild.PerformBuild
 
-      - name: Compile unsigned iOS app and package IPA
+      - name: Upload generated Xcode project
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldCricketMobile-iOS-Xcode-Project
+          path: build
+          if-no-files-found: error
+          retention-days: 7
+
+  package-ipa:
+    name: Compile Xcode project and package unsigned IPA
+    needs: unity-export
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - name: Download generated Xcode project
+        uses: actions/download-artifact@v4
+        with:
+          name: WorldCricketMobile-iOS-Xcode-Project
+          path: build
+
+      - name: Locate and compile Xcode project
         shell: bash
         run: |
           set -euo pipefail
-          XCODE_PROJECT="$(find build -maxdepth 5 -name 'Unity-iPhone.xcodeproj' -print -quit)"
+          XCODE_PROJECT="$(find build -maxdepth 7 -name 'Unity-iPhone.xcodeproj' -print -quit)"
           if [ -z "$XCODE_PROJECT" ]; then
-            echo "::error::Unity did not produce Unity-iPhone.xcodeproj under build/."
-            find build -maxdepth 4 -type d -print || true
+            echo "::error::Unity did not produce Unity-iPhone.xcodeproj."
+            find build -maxdepth 5 -print || true
             exit 1
           fi
 
