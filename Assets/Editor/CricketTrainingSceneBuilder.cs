@@ -196,7 +196,10 @@ namespace WorldCricket.Editor
             sun.shadowStrength = 0.75f;
             sunObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
             RenderSettings.sun = sun;
-            RenderSettings.ambientLight = new Color(0.48f, 0.5f, 0.54f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.58f, 0.68f, 0.8f);
+            RenderSettings.ambientEquatorColor = new Color(0.42f, 0.46f, 0.48f);
+            RenderSettings.ambientGroundColor = new Color(0.22f, 0.24f, 0.2f);
 
             CricketCameraDirector cameraDirector = cameraObject.AddComponent<CricketCameraDirector>();
             SetReference(cameraDirector, "controlledCamera", camera);
