@@ -33,6 +33,17 @@ The Unity project uses the following free asset sources. Keep this file with the
 - Equipment collection: https://mint.gg/free-3d-models/collection/cricket-equipment
 - Publisher states CC0 1.0 Universal. Individual static GLBs are available for the cricket ball, bat, pads, helmet and stumps.
 
+## Stadium and ball audio — SFXMint
+
+All five sounds below are CC0 1.0, commercial-use friendly, no attribution required, and have public direct MP3 URLs:
+- Stadium crowd loop (18.9 s): https://sfxmint.com/dl/stadium-crowd-03.mp3
+- Stadium cheer (5.7 s): https://sfxmint.com/dl/stadium-crowd-02.mp3
+- Stadium applause (9.4 s): https://sfxmint.com/dl/stadium-crowd-05.mp3
+- Wooden bat impact (0.55 s): https://sfxmint.com/dl/wooden-baseball-bat-hit-01.mp3 — generic baseball bat contact used as a temporary cricket bat-hit sound.
+- Ball bounce (0.95 s): https://sfxmint.com/dl/impact-bounce-09.mp3 — tennis-ball bounce used as a temporary leather-ball bounce sound.
+
+The Unity iOS workflow downloads these into `Assets/Resources/CricketAudio`. `CricketAudioController` plays the ambience loop, bat contact, pitch bounce, boundary cheer and wicket/catch applause. Replace the two generic impact clips with recorded cricket-specific foley before production release.
+
 ## Optional rigged bowling animations — Unity Asset Store
 
 - Package: Cricket Bowling Animations Pack — 8 Cricket Bowling Animations.
