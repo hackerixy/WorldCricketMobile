@@ -5,8 +5,8 @@ on:
     branches: [main]
 jobs:
   build-ios:
-    name: Unity iOS Xcode export
-    runs-on: macos-latest
+    name: Unity iOS build and unsigned IPA packaging
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,7 +16,8 @@ jobs:
           path: Library
           key: Library-iOS-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: Library-iOS-
-      - uses: game-ci/unity-builder@v4
+      - name: Export Unity iOS Xcode project
+        uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -25,8 +26,22 @@ jobs:
           targetPlatform: iOS
           buildName: WorldCricketMobile
           buildsPath: build
+          buildMethod: WorldCricket.WorldCricketBuild.PerformBuild
+      - name: Build unsigned iOS app with Xcode
+        run: |
+          set -euo pipefail
+          test -d build/iOS/Unity-iPhone.xcodeproj
+          xcodebuild -project build/iOS/Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release -sdk iphoneos -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Unity-iPhone.app"
+          test -d "$APP_PATH"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          /usr/bin/zip -qry ../WorldCricketMobile-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: WorldCricketMobile-iOS-Xcode-unsigned
-          path: build/iOS
+          name: WorldCricketMobile-unsigned-IPA
+          path: |
+            build/WorldCricketMobile-unsigned.ipa
+            build/iOS
           if-no-files-found: error
