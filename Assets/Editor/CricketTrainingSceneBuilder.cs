@@ -80,7 +80,7 @@ namespace WorldCricket.Editor
             Transform contactPoint = CreateAnchor(batterRoot.transform, "Bat Contact Point", new Vector3(0f, 1f, 0.5f));
 
             GameObject nonStrikerRoot = new GameObject("NonStriker Gameplay Root");
-            nonStrikerRoot.transform.position = new Vector3(0.5f, 0f, 8f);
+            nonStrikerRoot.transform.position = new Vector3(0.8f, 0f, 8f);
             nonStrikerRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             BattingController nonStrikerBatting = nonStrikerRoot.AddComponent<BattingController>();
             CricketPlayerAnimator nonStrikerAnimator = nonStrikerRoot.AddComponent<CricketPlayerAnimator>();
@@ -104,10 +104,10 @@ namespace WorldCricket.Editor
             runningSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject bowlerRoot = new GameObject("Bowler Gameplay Root");
-            bowlerRoot.transform.position = new Vector3(0f, 0f, 8f);
+            bowlerRoot.transform.position = new Vector3(-1.2f, 0f, 8f);
             bowlerRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             CricketPlayerAnimator bowlerAnimator = bowlerRoot.AddComponent<CricketPlayerAnimator>();
-            Transform releasePoint = CreateAnchor(bowlerRoot.transform, "Bowler Release Point", new Vector3(0f, 1.9f, 0f));
+            Transform releasePoint = CreateAnchor(bowlerRoot.transform, "Bowler Release Point", new Vector3(-1.2f, 1.9f, 0f));
 
             GameObject ballObject = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             ballObject.name = "Match Cricket Ball";
@@ -177,7 +177,7 @@ namespace WorldCricket.Editor
             SetBool(wicketSensor, "isStrikerEnd", true);
 
             GameObject bowlerEndWicketObject = new GameObject("Bowler-End Run-Out Sensor");
-            bowlerEndWicketObject.transform.position = new Vector3(0.5f, 0.36f, 9f);
+            bowlerEndWicketObject.transform.position = new Vector3(0f, 0.36f, 9f);
             BoxCollider bowlerEndWicketCollider = bowlerEndWicketObject.AddComponent<BoxCollider>();
             bowlerEndWicketCollider.size = new Vector3(0.25f, 0.72f, 0.08f);
             CricketWicketSensor bowlerEndWicketSensor =
