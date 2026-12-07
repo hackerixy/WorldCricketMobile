@@ -28,19 +28,20 @@ namespace WorldCricket
             if (ball == null || profile == null || releasePoint == null || batterReference == null)
                 return false;
 
+            Vector3 releaseOrigin = releasePoint.position + transform.right * profile.releaseLateralOffset;
             Vector3 target = ResolveTarget(line, length);
             float accuracyFactor = Mathf.Clamp01(profile.accuracy * Mathf.Clamp01(skillInput));
             float spread = accuracySpreadMetres * (1f - accuracyFactor);
             target += transform.right * UnityEngine.Random.Range(-spread, spread);
             target += transform.forward * UnityEngine.Random.Range(-spread, spread);
-            target += Vector3.forward * UnityEngine.Random.Range(-lengthVariation, lengthVariation);
+            target += transform.forward * UnityEngine.Random.Range(-lengthVariation, lengthVariation);
 
             Vector3 direction = (target - releasePoint.position).normalized;
             if (direction.sqrMagnitude < 0.001f) return false;
 
-            ball.swingMode = profile.swing;
-            ball.spinDelivery = profile.spin;
-            ball.Launch(releasePoint.position, direction, profile.GetEffectiveSpeed());
+            ball.ConfigureBowling(profile.swing, profile.swingAmount, profile.spin,
+                profile.spinRpm, profile.spinAmount);
+            ball.Launch(releaseOrigin, direction, profile.GetEffectiveSpeed());
             DeliveryReleased?.Invoke(line, length, profile.GetEffectiveSpeed());
             return true;
         }
