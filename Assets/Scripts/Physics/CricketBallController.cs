@@ -213,7 +213,6 @@ namespace WorldCricket
             body.isKinematic = false;
             body.velocity = launch.normalized * Mathf.Max(0f, exitSpeed);
             previousVelocity = body.velocity;
-            hasBounced = true;
         }
 
         public void Stop()
