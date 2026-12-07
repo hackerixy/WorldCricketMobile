@@ -47,6 +47,27 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 \
             "https://cdn.mint.gg/owned-artifacts/f8f6283957d5f734fdc84ab9ebd9c46961d15e2f64e1cfba06ff6e372af5b0e3" \
             -o Assets/Resources/CricketAssets/player.bytes
+          mkdir -p Assets/Resources/CricketAudio
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://sfxmint.com/dl/stadium-crowd-03.mp3" \
+            -o Assets/Resources/CricketAudio/crowd_loop.mp3
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://sfxmint.com/dl/stadium-crowd-02.mp3" \
+            -o Assets/Resources/CricketAudio/crowd_cheer.mp3
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://sfxmint.com/dl/stadium-crowd-05.mp3" \
+            -o Assets/Resources/CricketAudio/crowd_applause.mp3
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://sfxmint.com/dl/wooden-baseball-bat-hit-01.mp3" \
+            -o Assets/Resources/CricketAudio/bat_hit.mp3
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://sfxmint.com/dl/impact-bounce-09.mp3" \
+            -o Assets/Resources/CricketAudio/ball_bounce.mp3
+          for sound in Assets/Resources/CricketAudio/*.mp3; do
+            test -s "$sound"
+          done
+          du -h Assets/Resources/CricketAudio/*
+
           for asset in Assets/Resources/CricketAssets/*.bytes; do
             test -s "$asset"
             magic="$(head -c 4 "$asset")"
