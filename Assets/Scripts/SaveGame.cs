@@ -11,7 +11,9 @@ namespace WorldCricket
         public int ties;
         public int draws;
         public int totalRuns;
+        public int wickets;
         public int highestScore;
+        public int highestTeamTotal;
     }
 
     public static class SaveGame
