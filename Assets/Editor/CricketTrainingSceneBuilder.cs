@@ -79,6 +79,29 @@ namespace WorldCricket.Editor
             SetFloat(batting, "startingConfidence", 100f);
             Transform contactPoint = CreateAnchor(batterRoot.transform, "Bat Contact Point", new Vector3(0f, 1f, 0.5f));
 
+            GameObject nonStrikerRoot = new GameObject("NonStriker Gameplay Root");
+            nonStrikerRoot.transform.position = new Vector3(0.5f, 0f, 8f);
+            BattingController nonStrikerBatting = nonStrikerRoot.AddComponent<BattingController>();
+            CricketPlayerAnimator nonStrikerAnimator = nonStrikerRoot.AddComponent<CricketPlayerAnimator>();
+            SetReference(nonStrikerBatting, "shotBook", shotBook);
+            SetFloat(nonStrikerBatting, "confidence", 100f);
+            SetFloat(nonStrikerBatting, "startingConfidence", 100f);
+            Transform nonStrikerContact = CreateAnchor(nonStrikerRoot.transform,
+                "Bat Contact Point", new Vector3(0f, 1f, 0.5f));
+
+            GameObject creaseAnchors = new GameObject("Running Crease Anchors");
+            Transform strikerCrease = CreateAnchor(creaseAnchors.transform, "Striker Crease",
+                batterRoot.transform.position);
+            Transform nonStrikerCrease = CreateAnchor(creaseAnchors.transform, "Non-Striker Crease",
+                nonStrikerRoot.transform.position);
+            RunningBetweenWickets running = matchSystems.AddComponent<RunningBetweenWickets>();
+            SetReference(running, "strikerCrease", strikerCrease);
+            SetReference(running, "nonStrikerCrease", nonStrikerCrease);
+            SerializedObject runningSerialized = new SerializedObject(running);
+            SetRunner(runningSerialized.FindProperty("striker"), batterRoot.transform, batterAnimator);
+            SetRunner(runningSerialized.FindProperty("nonStriker"), nonStrikerRoot.transform, nonStrikerAnimator);
+            runningSerialized.ApplyModifiedPropertiesWithoutUndo();
+
             GameObject bowlerRoot = new GameObject("Bowler Gameplay Root");
             bowlerRoot.transform.position = new Vector3(0f, 0f, 8f);
             bowlerRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
@@ -145,6 +168,7 @@ namespace WorldCricket.Editor
             CricketWicketSensor wicketSensor = wicketObject.AddComponent<CricketWicketSensor>();
             SetReference(wicketSensor, "scoring", scoring);
             SetReference(wicketSensor, "audioController", audioController);
+            SetReference(wicketSensor, "running", running);
 
             GameObject keeperRoot = new GameObject("Wicketkeeper Gameplay Root");
             keeperRoot.transform.position = new Vector3(0f, 0f, -4.2f);
@@ -226,6 +250,7 @@ namespace WorldCricket.Editor
             SetReference(coordinator, "cameraDirector", cameraDirector);
             SetReference(coordinator, "audioController", audioController);
             SetReference(coordinator, "wicketKeeper", wicketKeeper);
+            SetReference(coordinator, "running", running);
             SetObjectArray(coordinator, "fielders", new UnityEngine.Object[] {
                 pointFielder, midOffFielder, squareLegFielder
             });
@@ -264,17 +289,24 @@ namespace WorldCricket.Editor
             Button bowlButton = CreateButton(canvasObject.transform, "Bowl Next Delivery",
                 "BOWL NEXT BALL", new Vector2(1f, 0f), new Vector2(1f, 0f),
                 new Vector2(-28f, 28f), new Vector2(300f, 76f), 24);
+            Button runButton = CreateButton(canvasObject.transform, "Run Between Wickets",
+                "RUN", new Vector2(1f, 0f), new Vector2(1f, 0f),
+                new Vector2(-350f, 28f), new Vector2(150f, 76f), 24);
+            runButton.interactable = false;
 
             CricketPracticeMatchFlow practiceFlow = matchSystems.AddComponent<CricketPracticeMatchFlow>();
             SetReference(practiceFlow, "matchManager", matchManager);
             SetReference(practiceFlow, "matchSetup", matchSetup);
             SetReference(practiceFlow, "coordinator", coordinator);
             SetReference(practiceFlow, "bowlingAI", aiController);
+            SetReference(practiceFlow, "bowlingController", bowling);
+            SetReference(practiceFlow, "running", running);
             SetReference(practiceFlow, "ball", ball);
             SetReference(practiceFlow, "umpire", umpire);
             SetReference(practiceFlow, "releasePoint", releasePoint);
             SetReference(practiceFlow, "batterReference", batterRoot.transform);
             SetReference(practiceFlow, "bowlButton", bowlButton);
+            SetReference(practiceFlow, "runButton", runButton);
             SetReference(practiceFlow, "statusText", practiceStatus);
 
             Button t20Button = CreateButton(canvasObject.transform, "T20 Mode",
@@ -621,6 +653,15 @@ namespace WorldCricket.Editor
             }
             property.objectReferenceValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetRunner(SerializedProperty runner, Transform player, CricketPlayerAnimator animator)
+        {
+            if (runner == null) return;
+            runner.FindPropertyRelative("player").objectReferenceValue = player;
+            runner.FindPropertyRelative("animator").objectReferenceValue = animator;
+            runner.FindPropertyRelative("speed").floatValue = 5.5f;
+            runner.FindPropertyRelative("acceleration").floatValue = 10f;
         }
 
         private static void SetFormationSlot(SerializedProperty slot, FieldingPosition position,
