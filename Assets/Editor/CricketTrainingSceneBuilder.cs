@@ -24,7 +24,10 @@ namespace WorldCricket.Editor
             BowlingDeliveryProfile bowlingProfile = CreateAsset<BowlingDeliveryProfile>("Assets/Settings/Match/Bowling_Practice.asset");
             BowlingAIProfile bowlingAIProfile = CreateAsset<BowlingAIProfile>("Assets/Settings/Match/BowlingAI_Practice.asset");
             ShotBookProfile shotBook = CreateAsset<ShotBookProfile>("Assets/Settings/Match/ShotBook_Default.asset");
-            ConfigureProfiles(rules, odiRules, testRules, pitchProfile, bowlingProfile, bowlingAIProfile, shotBook);
+            FieldingUnitProfile fieldingProfile = CreateAsset<FieldingUnitProfile>("Assets/Settings/Match/Fielders_Default.asset");
+            WicketKeeperProfile keeperProfile = CreateAsset<WicketKeeperProfile>("Assets/Settings/Match/Wicketkeeper_Default.asset");
+            ConfigureProfiles(rules, odiRules, testRules, pitchProfile, bowlingProfile, bowlingAIProfile,
+                shotBook, fieldingProfile, keeperProfile);
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             scene.name = "CricketTrainingGround";
@@ -117,6 +120,22 @@ namespace WorldCricket.Editor
             CricketWicketSensor wicketSensor = wicketObject.AddComponent<CricketWicketSensor>();
             SetReference(wicketSensor, "scoring", scoring);
 
+            GameObject keeperRoot = new GameObject("Wicketkeeper Gameplay Root");
+            keeperRoot.transform.position = new Vector3(0f, 0f, -4.2f);
+            keeperRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            Transform gloves = CreateAnchor(keeperRoot.transform, "Keeper Gloves", new Vector3(0f, 0.9f, 0f));
+            WicketKeeperController wicketKeeper = keeperRoot.AddComponent<WicketKeeperController>();
+            SetReference(wicketKeeper, "profile", keeperProfile);
+            SetReference(wicketKeeper, "gloves", gloves);
+            SetReference(wicketKeeper, "stumps", wicketObject.transform);
+
+            FielderController pointFielder = CreateFielder("Fielder Point Root",
+                new Vector3(4f, 0f, -1f), fieldingProfile);
+            FielderController midOffFielder = CreateFielder("Fielder MidOff Root",
+                new Vector3(-4f, 0f, 2f), fieldingProfile);
+            FielderController squareLegFielder = CreateFielder("Fielder SquareLeg Root",
+                new Vector3(4f, 0f, -5f), fieldingProfile);
+
             GameObject boundaryObject = new GameObject("Boundary Exit Volume");
             boundaryObject.transform.position = new Vector3(0f, 40f, 0f);
             BoxCollider boundaryCollider = boundaryObject.AddComponent<BoxCollider>();
@@ -156,6 +175,10 @@ namespace WorldCricket.Editor
             SetReference(coordinator, "matchBall", ball);
             SetReference(coordinator, "battingController", batting);
             SetReference(coordinator, "cameraDirector", cameraDirector);
+            SetReference(coordinator, "wicketKeeper", wicketKeeper);
+            SetObjectArray(coordinator, "fielders", new Object[] {
+                pointFielder, midOffFielder, squareLegFielder
+            });
 
             BowlingAIController aiController = bowlingAI;
             SetReference(aiController, "coordinator", coordinator);
@@ -294,6 +317,18 @@ namespace WorldCricket.Editor
             bowlingAI.lineVariation = 0.2f;
             bowlingAI.lengthVariation = 0.2f;
             bowlingAI.decisionQuality = 0.8f;
+            fielding.runSpeed = 6.5f;
+            fielding.acceleration = 4f;
+            fielding.stoppingDistance = 0.8f;
+            fielding.catchRadius = 1.1f;
+            fielding.maximumCatchSpeed = 18f;
+            fielding.catchingSkill = 0.82f;
+            fielding.pickupRadius = 0.65f;
+            keeper.reactionRadius = 2.2f;
+            keeper.collectionRadius = 0.8f;
+            keeper.takeHeight = 1.5f;
+            keeper.catchingSkill = 0.9f;
+            keeper.gloveReachBonus = 0.2f;
 
             SerializedObject serialized = new SerializedObject(shotBook);
             SerializedProperty shots = serialized.FindProperty("equippedShots");
@@ -318,6 +353,8 @@ namespace WorldCricket.Editor
             EditorUtility.SetDirty(bowling);
             EditorUtility.SetDirty(bowlingAI);
             EditorUtility.SetDirty(shotBook);
+            EditorUtility.SetDirty(fielding);
+            EditorUtility.SetDirty(keeper);
             AssetDatabase.SaveAssets();
         }
 
@@ -422,6 +459,37 @@ namespace WorldCricket.Editor
                 return;
             }
             property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static FielderController CreateFielder(string name, Vector3 position, FieldingUnitProfile profile)
+        {
+            GameObject root = new GameObject(name);
+            root.transform.position = position;
+            FielderController fielder = root.AddComponent<FielderController>();
+            SetReference(fielder, "profile", profile);
+            SetFloat(fielder, "groundHeight", 0f);
+            SetBool(fielder, "useNavMesh", false);
+            return fielder;
+        }
+
+        private static void SetObjectArray(Object target, string propertyName, Object[] values)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null) return;
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetBool(Object target, string propertyName, bool value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null) return;
+            property.boolValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
