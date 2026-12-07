@@ -81,6 +81,7 @@ namespace WorldCricket.Editor
             if (ballRenderer != null) ballRenderer.sharedMaterial = ballMaterial;
             Rigidbody body = ballObject.AddComponent<Rigidbody>();
             body.mass = 0.156f;
+            body.isKinematic = true;
             CricketBallController ball = ballObject.AddComponent<CricketBallController>();
             SetReference(ball, "body", body);
             SetReference(ball, "pitchProfile", pitchProfile);
