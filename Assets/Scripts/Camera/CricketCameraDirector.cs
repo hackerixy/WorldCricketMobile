@@ -27,6 +27,11 @@ namespace WorldCricket
             if (controlledCamera == null) controlledCamera = GetComponent<Camera>();
         }
 
+        public void SetBatterAnchor(Transform anchor)
+        {
+            if (anchor != null) batterAnchor = anchor;
+        }
+
         public void SetMode(CricketCameraMode mode)
         {
             Mode = mode;
