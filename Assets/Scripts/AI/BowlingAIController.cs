@@ -20,6 +20,9 @@ namespace WorldCricket
                 roll < profile.yorkerFrequency + profile.bouncerFrequency ? BowlingLength.Bouncer :
                 confidence > 0.75f ? BowlingLength.Good : BowlingLength.Full;
 
+            if (Random.value < profile.lengthVariation * (1f - profile.decisionQuality))
+                length = (BowlingLength)Random.Range(0, 5);
+
             float lineRoll = Random.value;
             BowlingLine line = lineRoll < profile.wideLineFrequency * profile.decisionQuality ?
                 BowlingLine.WideOff :
