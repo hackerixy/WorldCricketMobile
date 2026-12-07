@@ -34,6 +34,7 @@ jobs:
           targetPlatform: iOS
           buildsPath: build
           buildName: WorldCricketMobile
+          buildMethod: WorldCricket.Editor.WorldCricketBuild.PerformBuild
 
       - name: Compile unsigned iOS app and package IPA
         shell: bash
