@@ -11,6 +11,10 @@ namespace WorldCricket
         private void Awake()
         {
             QualitySettings.vSyncCount = 0;
+            QualitySettings.antiAliasing = 2;
+            QualitySettings.shadowDistance = 35f;
+            QualitySettings.shadowResolution = ShadowResolution.Medium;
+            QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
             Application.targetFrameRate = Mathf.Clamp(targetFrameRate, 30, 120);
             Screen.orientation = ScreenOrientation.LandscapeLeft;
             if (preventDeviceSleep) Screen.sleepTimeout = SleepTimeout.NeverSleep;
