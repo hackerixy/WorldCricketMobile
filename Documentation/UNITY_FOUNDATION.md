@@ -43,7 +43,7 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 - Use texture atlases and ASTC compression for mobile delivery.
 - Profile shader variants and strip unused variants for release.
 
-## ## Gameplay modules
+## Gameplay modules
 - MatchRulesProfile and PitchProfile are ScriptableObject data assets.
 - MatchManager owns match state, innings score and legal-ball progression.
 - CricketBallController owns the active ball Rigidbody simulation, aerodynamic forces and pitch response.
