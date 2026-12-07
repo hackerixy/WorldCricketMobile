@@ -28,6 +28,8 @@ namespace WorldCricket
         public event Action RunCompleted;
         public event Action<Transform> RunOut;
         public RunningState State { get; private set; }
+        public Transform CurrentStriker { get { return striker.player; } }
+        public Transform CurrentNonStriker { get { return nonStriker.player; } }
         public int CompletedRuns { get; private set; }
         public int RunsOnCurrentDelivery { get; private set; }
 
@@ -73,9 +75,9 @@ namespace WorldCricket
                 if (striker.animator != null) striker.animator.SetMovementSpeed(0f);
                 if (nonStriker.animator != null) nonStriker.animator.SetMovementSpeed(0f);
                 State = RunningState.Completed;
+                SwapEnds();
                 RunsCompleted?.Invoke(RunsOnCurrentDelivery);
                 RunCompleted?.Invoke();
-                SwapEnds();
             }
         }
 
