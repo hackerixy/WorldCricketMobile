@@ -144,9 +144,6 @@ namespace WorldCricket
 
         private void SwapEnds()
         {
-            Transform temp = strikerCrease;
-            strikerCrease = nonStrikerCrease;
-            nonStrikerCrease = temp;
             Runner runner = striker;
             striker = nonStriker;
             nonStriker = runner;
