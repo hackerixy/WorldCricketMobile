@@ -26,8 +26,9 @@ namespace WorldCricket.Editor
             ShotBookProfile shotBook = CreateAsset<ShotBookProfile>("Assets/Settings/Match/ShotBook_Default.asset");
             FieldingUnitProfile fieldingProfile = CreateAsset<FieldingUnitProfile>("Assets/Settings/Match/Fielders_Default.asset");
             WicketKeeperProfile keeperProfile = CreateAsset<WicketKeeperProfile>("Assets/Settings/Match/Wicketkeeper_Default.asset");
+            FieldingFormationProfile formationProfile = CreateAsset<FieldingFormationProfile>("Assets/Settings/Match/FieldingFormation_T20.asset");
             ConfigureProfiles(rules, odiRules, testRules, pitchProfile, bowlingProfile, bowlingAIProfile,
-                shotBook, fieldingProfile, keeperProfile);
+                shotBook, fieldingProfile, keeperProfile, formationProfile);
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             scene.name = "CricketTrainingGround";
@@ -191,6 +192,15 @@ namespace WorldCricket.Editor
             SetObjectArray(coordinator, "fielders", new Object[] {
                 pointFielder, midOffFielder, squareLegFielder
             });
+            FieldingFormationController formationController = matchSystems.AddComponent<FieldingFormationController>();
+            SetReference(formationController, "formation", formationProfile);
+            SetReference(formationController, "matchManager", matchManager);
+            SetReference(formationController, "pitchCentre", pitchRoot.transform);
+            SetReference(formationController, "wicketKeeper", wicketKeeper);
+            SetObjectArray(formationController, "fielders", new Object[] {
+                pointFielder, midOffFielder, squareLegFielder
+            });
+            SetReference(coordinator, "fieldingFormation", formationController);
 
             BowlingAIController aiController = bowlingAI;
             SetReference(aiController, "coordinator", coordinator);
@@ -285,7 +295,8 @@ namespace WorldCricket.Editor
         private static void ConfigureProfiles(MatchRulesProfile rules, MatchRulesProfile odiRules,
             MatchRulesProfile testRules, PitchProfile pitch,
             BowlingDeliveryProfile bowling, BowlingAIProfile bowlingAI, ShotBookProfile shotBook,
-            FieldingUnitProfile fielding, WicketKeeperProfile keeper)
+            FieldingUnitProfile fielding, WicketKeeperProfile keeper,
+            FieldingFormationProfile formation)
         {
             rules.format = MatchFormat.T20;
             rules.displayName = "T20";
@@ -347,6 +358,15 @@ namespace WorldCricket.Editor
             keeper.takeHeight = 1.5f;
             keeper.catchingSkill = 0.9f;
             keeper.gloveReachBonus = 0.2f;
+            formation.fieldingCircleRadius = 5f;
+            SerializedObject formationSerialized = new SerializedObject(formation);
+            SerializedProperty positions = formationSerialized.FindProperty("positions");
+            positions.arraySize = 4;
+            SetFormationSlot(positions.GetArrayElementAtIndex(0), FieldingPosition.Point, -0.7f, 0.2f, false);
+            SetFormationSlot(positions.GetArrayElementAtIndex(1), FieldingPosition.MidOff, 0.7f, 0.2f, false);
+            SetFormationSlot(positions.GetArrayElementAtIndex(2), FieldingPosition.SquareLeg, 0.7f, -0.5f, true);
+            SetFormationSlot(positions.GetArrayElementAtIndex(3), FieldingPosition.WicketKeeper, 0f, 0.8f, false);
+            formationSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             SerializedObject serialized = new SerializedObject(shotBook);
             SerializedProperty shots = serialized.FindProperty("equippedShots");
@@ -373,6 +393,7 @@ namespace WorldCricket.Editor
             EditorUtility.SetDirty(shotBook);
             EditorUtility.SetDirty(fielding);
             EditorUtility.SetDirty(keeper);
+            EditorUtility.SetDirty(formation);
             AssetDatabase.SaveAssets();
         }
 
@@ -478,6 +499,15 @@ namespace WorldCricket.Editor
             }
             property.objectReferenceValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetFormationSlot(SerializedProperty slot, FieldingPosition position,
+            float lateral, float depth, bool outsideCircle)
+        {
+            slot.FindPropertyRelative("position").enumValueIndex = (int)position;
+            slot.FindPropertyRelative("lateral").floatValue = lateral;
+            slot.FindPropertyRelative("depth").floatValue = depth;
+            slot.FindPropertyRelative("outsideCircle").boolValue = outsideCircle;
         }
 
         private static FielderController CreateFielder(string name, Vector3 position, FieldingUnitProfile profile)
