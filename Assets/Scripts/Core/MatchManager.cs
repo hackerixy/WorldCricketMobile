@@ -15,7 +15,14 @@ namespace WorldCricket
         [Min(0)] public int extraRuns;
         public DeliveryKind kind;
         public WicketKind wicket;
-        public int TotalRuns { get { return Mathf.Max(0, batRuns) + Mathf.Max(0, extraRuns); } }
+        public int TotalRuns
+        {
+            get
+            {
+                int penalty = kind == DeliveryKind.Wide || kind == DeliveryKind.NoBall ? 1 : 0;
+                return Mathf.Max(0, batRuns) + Mathf.Max(0, extraRuns) + penalty;
+            }
+        }
         public bool IsLegal { get { return kind == DeliveryKind.Legal || kind == DeliveryKind.Bye || kind == DeliveryKind.LegBye; } }
     }
 
@@ -141,12 +148,13 @@ namespace WorldCricket
             }
 
             runs += deliveryRuns;
-            if (result.wicket != WicketKind.None)
+            if (IsDismissalValid(result.kind, result.wicket))
                 wickets = Mathf.Min(rules.wicketsPerInnings, wickets + 1);
             if (result.IsLegal) legalBalls++;
 
             DeliveryCompleted?.Invoke(result);
             ScoreChanged?.Invoke(runs, wickets, legalBalls);
+            if (legalBalls / 6 > previousCompletedOvers) RegisterOverCompleted();
 
             if (Target > 0 && runs >= Target)
             {
@@ -163,7 +171,6 @@ namespace WorldCricket
                 return true;
             }
 
-            if (legalBalls / 6 > previousCompletedOvers) RegisterOverCompleted();
             SetState(MatchState.DeliveryReady);
             return true;
         }
@@ -238,6 +245,17 @@ namespace WorldCricket
             if (currentInningsRecorded) return;
             (battingTeamIndex == 0 ? teamZeroInnings : teamOneInnings).Add(runs);
             currentInningsRecorded = true;
+        }
+
+        private static bool IsDismissalValid(DeliveryKind delivery, WicketKind wicket)
+        {
+            if (wicket == WicketKind.None) return false;
+            if (delivery == DeliveryKind.NoBall)
+                return wicket == WicketKind.RunOut || wicket == WicketKind.ObstructingField;
+            if (delivery == DeliveryKind.Wide)
+                return wicket == WicketKind.RunOut || wicket == WicketKind.Stumped ||
+                       wicket == WicketKind.ObstructingField;
+            return true;
         }
 
         private bool IsInningsOver()
