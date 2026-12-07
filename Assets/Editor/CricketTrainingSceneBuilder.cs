@@ -21,7 +21,7 @@ namespace WorldCricket.Editor
         [MenuItem("World Cricket/Build Training Ground Scene")]
         public static void BuildTrainingScene()
         {
-            EnsureUniversalRenderPipeline();
+            UniversalRenderPipelineAsset urpAsset = EnsureUniversalRenderPipeline();
             Directory.CreateDirectory("Assets/Scenes");
             MatchRulesProfile rules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_T20.asset");
             MatchRulesProfile odiRules = CreateAsset<MatchRulesProfile>("Assets/Settings/Match/MatchRules_ODI.asset");
@@ -42,7 +42,8 @@ namespace WorldCricket.Editor
             GameObject groundRoot = new GameObject("CC0 Cricket Ground and Players");
             groundRoot.AddComponent<CricketGroundSceneBootstrapper>();
             groundRoot.AddComponent<CricketStaticCharacterShowcase>();
-            groundRoot.AddComponent<MobilePerformanceBootstrap>();
+            MobilePerformanceBootstrap performance = groundRoot.AddComponent<MobilePerformanceBootstrap>();
+            SetReference(performance, "pipelineAsset", urpAsset);
 
             GameObject pitchRoot = new GameObject("Playable Pitch");
             pitchRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
