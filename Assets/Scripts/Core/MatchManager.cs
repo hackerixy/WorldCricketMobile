@@ -201,6 +201,7 @@ namespace WorldCricket
             if (IsInningsOver())
             {
                 RecordCurrentInnings();
+                InningsCompleted?.Invoke(inningsNumber);
                 int maximumInnings = Mathf.Max(1, rules.inningsPerTeam) * 2;
                 if (inningsNumber >= maximumInnings)
                 {
@@ -215,7 +216,6 @@ namespace WorldCricket
                 else
                 {
                     SetState(MatchState.InningsComplete);
-                    InningsCompleted?.Invoke(inningsNumber);
                 }
                 return true;
             }
