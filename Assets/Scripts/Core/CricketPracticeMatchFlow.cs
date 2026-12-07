@@ -158,7 +158,13 @@ namespace WorldCricket
             bool enforceFollowOn = matchManager != null && matchManager.Rules != null &&
                 matchManager.Rules.format == MatchFormat.Test &&
                 matchManager.Rules.allowFollowOn && matchManager.CanEnforceFollowOn();
-            if (matchSetup != null && matchSetup.StartNextInnings(enforceFollowOn))
+            bool nextInningsStarted = matchSetup != null && matchSetup.StartNextInnings(enforceFollowOn);
+            if (matchManager != null && matchManager.State == MatchState.MatchComplete)
+            {
+                SetStatus("MATCH COMPLETE — " + matchManager.ResultCode);
+                SetButton(false);
+            }
+            else if (nextInningsStarted)
             {
                 SetStatus(enforceFollowOn ? "Follow-on enforced — tap BOWL for the next delivery." :
                     "Next innings started — tap BOWL for the next delivery.");
