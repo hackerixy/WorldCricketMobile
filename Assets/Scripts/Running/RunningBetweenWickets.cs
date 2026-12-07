@@ -14,6 +14,7 @@ namespace WorldCricket
             public Transform player;
             public CricketPlayerAnimator animator;
             [Min(0.5f)] public float speed = 5.5f;
+            [HideInInspector] public Vector3 velocity;
             [Min(0f)] public float acceleration = 10f;
         }
 
