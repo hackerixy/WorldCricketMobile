@@ -15,6 +15,7 @@ namespace WorldCricket
         [SerializeField] private FieldingFormationController fieldingFormation;
         [SerializeField] private CricketBallController matchBall;
         [SerializeField] private BattingController battingController;
+        [SerializeField] private BattingAIController battingAI;
         [SerializeField] private CricketPlayerAnimator batterAnimator;
         [SerializeField] private CricketPlayerAnimator bowlerAnimator;
         [SerializeField] private CricketPlayerAnimator wicketKeeperAnimator;
@@ -71,6 +72,7 @@ namespace WorldCricket
             if (wicketKeeper != null) wicketKeeper.TrackDelivery(matchBall);
             if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Bowler);
             if (battingInput != null) battingInput.SetIncomingBall(matchBall);
+            if (battingAI != null) battingAI.ArmDelivery(matchBall);
             return true;
         }
 
