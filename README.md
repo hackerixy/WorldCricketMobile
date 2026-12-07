@@ -5,7 +5,8 @@ Mobile cricket game in active Unity gameplay development, targeting iOS and Andr
 ## Current development target
 - Unity **2022.3.62f1** project under `Assets/`, `Packages/` and `ProjectSettings/`.
 - Gameplay foundation includes match rules/state, pitch wear and ball physics, batting timing and swipe input, bowling line/length, fielder pursuit, wicketkeeping, running between wickets, boundary scoring, umpire decisions, match scoring, a runtime score HUD, camera director, audio hooks and animator bridges.
-- A generated training-ground scene now loads a free CC0 cricket ground, pavilion and cricket equipment, plus static CC0 batsman, bowler, wicketkeeper and umpire figures. Assets are downloaded once and cached locally.
+- A generated T20 practice scene now wires bowling AI, swipe batting, pitch bounce, stump dismissals, boundary scoring, umpire decisions, a score HUD and a BOWL NEXT BALL control.
+- The scene loads a free CC0 cricket ground, pavilion and static CC0 batsman, bowler, wicketkeeper and umpire figures. Assets are bundled by the iOS CI workflow or downloaded and cached locally for editor runs.
 - Setup and integration notes: [Unity Foundation](Documentation/UNITY_FOUNDATION.md) and [Third-party Asset Licences](Documentation/THIRD_PARTY_ASSETS.md).
 - In Unity, run **World Cricket → Build Training Ground Scene** to generate the scene and add it to Build Settings.
 
@@ -17,7 +18,7 @@ A separate **Build Unity iOS unsigned IPA** workflow has been added for the Unit
 An unsigned IPA cannot be installed directly on a normal iPhone. It requires signing or a compatible sideloading workflow.
 
 ## Honest development status
-The Unity gameplay code and generated training-ground scene are still an engineering foundation, not a finished Real Cricket-scale game. They have not yet been compiled in the Unity Editor or tested on a device. The cricket character models are static poses, not rigged or animated match actors. The repository still needs an authored Unity match scene, high-quality player/stadium/kit assets, rigged animation clips, production UI, tuned audio content, complete cricket-law adjudication, full fielding/keeper/throwing interactions, tournaments/career/online play, performance profiling and an authenticated Unity iOS build pipeline.
+The Unity gameplay code and generated practice scene are still an engineering foundation, not a finished Real Cricket-scale game. They have not yet been compiled in the Unity Editor or tested on a device. The cricket character models are static poses, not rigged or animated match actors; full-size stadium presentation, fielding/running animations, complete cricket laws, career/tournament screens and online play remain outstanding. The repository still needs an authored Unity match scene, high-quality player/stadium/kit assets, rigged animation clips, production UI, tuned audio content, complete cricket-law adjudication, full fielding/keeper/throwing interactions, tournaments/career/online play, performance profiling and an authenticated Unity iOS build pipeline.
 
 Performance figures in the Unity documentation are targets, not measured results. Do not treat the legacy Godot IPA as a verified Unity build.
 
