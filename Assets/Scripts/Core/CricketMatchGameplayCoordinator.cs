@@ -124,6 +124,8 @@ namespace WorldCricket
             }
             if (battingController != null && isActiveAndEnabled)
                 battingController.ShotPlayed += OnShotPlayed;
+            if (cameraDirector != null && newInput != null)
+                cameraDirector.SetBatterAnchor(newInput.transform);
         }
 
         public bool ConfirmStumping(bool stumpsBroken)
