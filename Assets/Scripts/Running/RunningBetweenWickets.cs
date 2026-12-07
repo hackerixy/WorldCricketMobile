@@ -23,6 +23,7 @@ namespace WorldCricket
         [SerializeField, Min(0.1f)] private float creaseRadius = 0.35f;
 
         public event Action<int> RunsCompleted;
+        public event Action RunCompleted;
         public event Action<Transform> RunOut;
         public RunningState State { get; private set; }
         public int CompletedRuns { get; private set; }
@@ -69,6 +70,7 @@ namespace WorldCricket
                 nonStriker.velocity = Vector3.zero;
                 State = RunningState.Completed;
                 RunsCompleted?.Invoke(RunsOnCurrentDelivery);
+                RunCompleted?.Invoke();
                 SwapEnds();
             }
         }
