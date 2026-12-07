@@ -13,6 +13,8 @@ namespace WorldCricket
         [SerializeField] private WicketKeeperController wicketKeeper;
         [SerializeField] private FielderController[] fielders;
         [SerializeField] private CricketBallController matchBall;
+        [SerializeField] private CricketCameraDirector cameraDirector;
+        [SerializeField] private CricketAudioController audioController;
 
         public event Action<CricketBallController> StumpingOpportunity;
 
@@ -57,6 +59,7 @@ namespace WorldCricket
             if (scoring == null || matchBall == null || !scoring.Begin()) return false;
             if (running != null) running.BeginDelivery();
             if (wicketKeeper != null) wicketKeeper.TrackDelivery(matchBall);
+            if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Bowler);
             if (battingInput != null) battingInput.SetIncomingBall(matchBall);
             return true;
         }
@@ -66,6 +69,7 @@ namespace WorldCricket
             if (bowling == null || matchBall == null) return false;
             bool released = bowling.Deliver(matchBall, line, length);
             if (!released && scoring != null) scoring.Reset();
+            else if (released && cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.BallFlight);
             return released;
         }
 
@@ -75,6 +79,7 @@ namespace WorldCricket
             if (matchBall == null || fielders == null) return;
             foreach (FielderController fielder in fielders)
                 if (fielder != null) fielder.ReactToBall(matchBall);
+            if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.BallFlight);
         }
 
         public bool CallRun()
@@ -97,6 +102,7 @@ namespace WorldCricket
             if (fielders != null)
                 foreach (FielderController fielder in fielders)
                     if (fielder != null) fielder.ResetPursuit();
+            if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Broadcast);
             return completed;
         }
 
@@ -113,6 +119,8 @@ namespace WorldCricket
         private void OnKeeperTake(CricketBallController ball)
         {
             if (scoring != null) scoring.SetWicket(WicketKind.Caught);
+            if (audioController != null) audioController.PlayCatch();
+            if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Fielding);
         }
 
         private void OnStumpingOpportunity(CricketBallController ball)
@@ -123,6 +131,8 @@ namespace WorldCricket
         private void OnCatch(FielderController fielder, CricketBallController ball)
         {
             if (scoring != null) scoring.SetWicket(WicketKind.Caught);
+            if (audioController != null) audioController.PlayCatch();
+            if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Fielding);
         }
     }
 }
