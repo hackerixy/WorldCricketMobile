@@ -11,7 +11,7 @@ namespace WorldCricket
         public int ties;
         public int draws;
         public int totalRuns;
-        public int highestTeamTotal;
+        public int highestScore;
     }
 
     public static class SaveGame
@@ -21,6 +21,8 @@ namespace WorldCricket
         public static CareerSave Load()
         {
             string json = PlayerPrefs.GetString(Key, string.Empty);
+            if (string.IsNullOrEmpty(json))
+                json = PlayerPrefs.GetString("worldcricket.career.v1", string.Empty);
             if (string.IsNullOrEmpty(json)) return new CareerSave();
             try
             {
