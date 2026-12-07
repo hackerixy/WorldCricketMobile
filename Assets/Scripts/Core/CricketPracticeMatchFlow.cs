@@ -11,11 +11,14 @@ namespace WorldCricket
         [SerializeField] private MatchSetupController matchSetup;
         [SerializeField] private CricketMatchGameplayCoordinator coordinator;
         [SerializeField] private BowlingAIController bowlingAI;
+        [SerializeField] private BowlingController bowlingController;
+        [SerializeField] private RunningBetweenWickets running;
         [SerializeField] private CricketBallController ball;
         [SerializeField] private UmpireRulesEngine umpire;
         [SerializeField] private Transform releasePoint;
         [SerializeField] private Transform batterReference;
         [SerializeField] private Button bowlButton;
+        [SerializeField] private Button runButton;
         [SerializeField] private Text statusText;
         [SerializeField, Min(2f)] private float maximumDeliverySeconds = 9f;
 
@@ -26,26 +29,40 @@ namespace WorldCricket
 
         private void OnEnable()
         {
-            if (ball != null) ball.PitchBounce += OnPitchBounce;
+            if (ball != null)
+            {
+                ball.PitchBounce += OnPitchBounce;
+                ball.BatImpact += OnBatImpact;
+            }
+            if (running != null) running.RunsCompleted += OnRunsCompleted;
         }
 
         private void Start()
         {
             if (bowlButton != null) bowlButton.onClick.AddListener(BowlNextDelivery);
+            if (runButton != null) runButton.onClick.AddListener(CallRun);
             if (matchSetup == null || !matchSetup.StartNewMatchWithRandomToss(0, true))
             {
                 SetStatus("Match setup failed. Check the match rules and pitch assets.");
                 SetButton(false);
                 return;
             }
+            RefreshCurrentStriker();
             SetStatus("T20 practice ready. Tap BOWL, then swipe when the ball reaches the bat.");
             SetButton(true);
+            SetRunButton(false);
         }
 
         private void OnDisable()
         {
-            if (ball != null) ball.PitchBounce -= OnPitchBounce;
+            if (ball != null)
+            {
+                ball.PitchBounce -= OnPitchBounce;
+                ball.BatImpact -= OnBatImpact;
+            }
+            if (running != null) running.RunsCompleted -= OnRunsCompleted;
             if (bowlButton != null) bowlButton.onClick.RemoveListener(BowlNextDelivery);
+            if (runButton != null) runButton.onClick.RemoveListener(CallRun);
         }
 
         public bool DeclareCurrentInnings()
@@ -66,6 +83,7 @@ namespace WorldCricket
                 return false;
             if (!matchManager.ConfigureRules(rules, matchManager.Pitch)) return false;
             if (ball != null && ball.Body != null) ball.Stop();
+            SetRunButton(false);
             bool started = matchSetup.StartNewMatchWithRandomToss(0, true);
             SetButton(started);
             SetStatus(started ? rules.displayName + " practice ready. Tap BOWL, then swipe to hit." :
@@ -88,6 +106,7 @@ namespace WorldCricket
             deliveryActive = true;
             deliveryStartedAt = Time.time;
             SetButton(false);
+            SetRunButton(false);
             SetStatus("Ball in play — swipe to choose your shot.");
         }
 
@@ -101,6 +120,44 @@ namespace WorldCricket
             if (ballDead || ballStopped || timedOut) ResolveDelivery();
         }
 
+        private void OnBatImpact(Vector3 point)
+        {
+            if (deliveryActive) SetRunButton(true);
+        }
+
+        public void CallRun()
+        {
+            if (!deliveryActive || ball == null || !ball.WasHitByBat ||
+                coordinator == null || running == null) return;
+            if (coordinator.CallRun())
+            {
+                SetRunButton(false);
+                SetStatus("RUN! Both batters are crossing.");
+            }
+        }
+
+        private void OnRunsCompleted(int completedRuns)
+        {
+            RefreshCurrentStriker();
+            SetRunButton(deliveryActive && ball != null && ball.WasHitByBat &&
+                         ball.Body != null && !ball.Body.isKinematic);
+            SetStatus("RUN COMPLETED — call again to turn for another.");
+        }
+
+        private void RefreshCurrentStriker()
+        {
+            if (running == null || running.CurrentStriker == null) return;
+            Transform current = running.CurrentStriker;
+            batterReference = current;
+            BattingController batting = current.GetComponent<BattingController>();
+            BattingInputController input = current.GetComponent<BattingInputController>();
+            Transform contact = current.Find("Bat Contact Point");
+            if (input != null) input.SetContactPoint(contact);
+            if (coordinator != null) coordinator.SetCurrentBatter(batting, input);
+            if (bowlingController != null) bowlingController.SetBatterReference(current);
+            if (bowlingAI != null) bowlingAI.SetOpposingBatter(batting);
+        }
+
         private void OnPitchBounce(Vector3 point)
         {
             if (!deliveryActive || ball == null || ball.WasHitByBat || firstBounceRecorded) return;
@@ -111,6 +168,7 @@ namespace WorldCricket
         private void ResolveDelivery()
         {
             deliveryActive = false;
+            SetRunButton(false);
             UmpireDecision decision = UmpireDecision.PlayOn;
             if (ball != null && ball.WasHitByBat)
             {
@@ -185,6 +243,11 @@ namespace WorldCricket
         private void SetButton(bool enabled)
         {
             if (bowlButton != null) bowlButton.interactable = enabled;
+        }
+
+        private void SetRunButton(bool enabled)
+        {
+            if (runButton != null) runButton.interactable = enabled;
         }
     }
 }
