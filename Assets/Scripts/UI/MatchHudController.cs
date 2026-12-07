@@ -77,7 +77,7 @@ namespace WorldCricket
                 new Vector2(250f, 32f), 18, FontStyle.Normal, TextAnchor.MiddleLeft);
             SetHorizontalAnchors(oversText.rectTransform, 0.5f, 0.5f, new Vector2(-255f, 0f));
             SetHorizontalAnchors(targetText.rectTransform, 0.5f, 0.5f, new Vector2(255f, 0f));
-            SetHorizontalAnchors(stateText.rectTransform, 0.5f, 0.5f, new Vector2(-255f, 0f));
+            SetHorizontalAnchors(stateText.rectTransform, 0.5f, 0.5f, Vector2.zero);
         }
 
         private static Text CreateText(RectTransform parent, string objectName, Vector2 position,
