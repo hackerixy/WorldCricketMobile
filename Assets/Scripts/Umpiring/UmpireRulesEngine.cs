@@ -11,6 +11,7 @@ namespace WorldCricket
         [SerializeField, Min(0f)] private float poppingCreaseNoBallMargin = 0.02f;
         [SerializeField, Min(0f)] private float wideLineDistance = 1.05f;
         [SerializeField, Min(0f)] private float wideLineTolerance = 0.08f;
+        [SerializeField] private Transform pitchReference;
 
         public UmpireDecision JudgeDelivery(
             Vector3 releasePosition,
@@ -23,15 +24,17 @@ namespace WorldCricket
             if (overstepped || (!bouncedBeforeCrease && aboveHeadHeight))
                 return UmpireDecision.NoBall;
 
-            Vector3 lateral = Vector3.ProjectOnPlane(
-                firstBouncePosition - batterPosition, Vector3.up);
+            Vector3 lateralAxis = pitchReference != null ? pitchReference.right : transform.right;
+            Vector3 deliveryForward = pitchReference != null ? pitchReference.forward : transform.forward;
             float lateralDistance = Mathf.Abs(Vector3.Dot(
-                lateral.normalized, Vector3.right)) * lateral.magnitude;
+                firstBouncePosition - batterPosition, lateralAxis.normalized));
+            float creaseDistance = Vector3.Dot(
+                releasePosition - batterPosition, deliveryForward.normalized);
 
             if (lateralDistance > wideLineDistance + wideLineTolerance)
                 return UmpireDecision.Wide;
 
-            if (releasePosition.z > batterPosition.z + poppingCreaseNoBallMargin)
+            if (creaseDistance > poppingCreaseNoBallMargin)
                 return UmpireDecision.NoBall;
 
             return UmpireDecision.PlayOn;
