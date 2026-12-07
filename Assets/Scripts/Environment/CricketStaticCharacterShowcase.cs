@@ -26,28 +26,28 @@ namespace WorldCricket
                 displayName = "Batsman - static batting pose",
                 glbUrl = "https://cdn.mint.gg/owned-artifacts/141880e40c38c195afbdc8359dc620b2e2509c8801a9f5c6efce3d1fd606051a",
                 resourceKey = "CricketAssets/batsman",
-                localPosition = new Vector3(0f, 0f, -1.2f),
+                localPosition = new Vector3(0f, 0f, -2.5f),
                 localEulerAngles = new Vector3(0f, 180f, 0f)
             },
             new CricketStaticCharacterAsset {
                 displayName = "Bowler - static delivery pose",
                 glbUrl = "https://cdn.mint.gg/owned-artifacts/d3f8dbbff7bb5a2b4946d453fedf0881f926d89472c3ec51f0df016fa11de6e5",
                 resourceKey = "CricketAssets/bowler",
-                localPosition = new Vector3(0f, 0f, 3.2f),
+                localPosition = new Vector3(0f, 0f, 8f),
                 localEulerAngles = Vector3.zero
             },
             new CricketStaticCharacterAsset {
                 displayName = "Wicketkeeper - static ready pose",
                 glbUrl = "https://cdn.mint.gg/owned-artifacts/af4f607832bbf9668572be3136e3c1d324d3d9220bd9828a2c9a9af2f379dcdc",
                 resourceKey = "CricketAssets/wicketkeeper",
-                localPosition = new Vector3(0f, 0f, -3.1f),
+                localPosition = new Vector3(0f, 0f, -4.2f),
                 localEulerAngles = new Vector3(0f, 180f, 0f)
             },
             new CricketStaticCharacterAsset {
                 displayName = "Umpire - static standing pose",
                 glbUrl = "https://cdn.mint.gg/owned-artifacts/33afbec3b3903ae161ae74dcec450c8b2371a055ce164aee385ffa5256a8f433",
                 resourceKey = "CricketAssets/umpire",
-                localPosition = new Vector3(1.8f, 0f, 0f),
+                localPosition = new Vector3(2f, 0f, 0f),
                 localEulerAngles = new Vector3(0f, 90f, 0f)
             }
         };
