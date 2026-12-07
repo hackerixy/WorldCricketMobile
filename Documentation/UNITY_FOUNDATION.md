@@ -38,7 +38,7 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 - CricketGroundSceneBootstrapper loads the CC0 Cricket Ground and Pavilion starter scene from 3DAssets.dev over HTTPS at runtime.
 - Run World Cricket > Build Training Ground Scene in the Unity Editor to generate the training-ground scene and add it to Build Settings.
 - The remote starter scene is a compact illustrative club training ground (20 m × 20 m), not an international-scale oval or a production stadium. It is a first real cricket-specific art integration; the full match venue and rigged players remain separate work.
-- Runtime loading requires network access on first launch. A production release should add a versioned local cache, offline fallback, retry UI, download-size controls and a reviewed asset-hosting strategy.
+- CricketGltfAssetCache downloads each versioned GLB once into Application.persistentDataPath, validates its size (80 MB maximum), and reuses the local bytes on later launches. First launch requires network access; after a successful cache fill, the scene can load offline. A production release still needs user-facing retry/download controls and a reviewed asset-hosting strategy.
 
 ## Stadium and crowd rendering
 - Near-camera players: skinned meshes, high-quality materials, LOD0/LOD1.
