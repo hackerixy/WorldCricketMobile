@@ -11,17 +11,30 @@ namespace WorldCricket
 
         private void OnEnable()
         {
-            if (matchManager != null) matchManager.MatchResult += RecordResult;
+            if (matchManager != null)
+            {
+                matchManager.MatchResult += RecordResult;
+                matchManager.StateChanged += OnMatchStateChanged;
+            }
         }
 
         private void OnDisable()
         {
-            if (matchManager != null) matchManager.MatchResult -= RecordResult;
+            if (matchManager != null)
+            {
+                matchManager.MatchResult -= RecordResult;
+                matchManager.StateChanged -= OnMatchStateChanged;
+            }
         }
 
         public void SetPlayerTeam(int teamIndex)
         {
             playerTeamIndex = Mathf.Clamp(teamIndex, 0, 1);
+        }
+
+        private void OnMatchStateChanged(MatchState state)
+        {
+            if (state == MatchState.Toss) resultRecorded = false;
         }
 
         private void RecordResult(int result)
