@@ -51,7 +51,11 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 - ShotBookProfile and BattingController resolve directional shot selection and timing.
 - BowlingDeliveryProfile and BowlingController resolve delivery style, line, length, release point and ball movement configuration.
 - FieldingUnitProfile and FielderController provide landing-point pursuit, catch attempts and ground-ball collection.
-- DRS, umpiring, running between wickets, keeper interactions, animation, presentation, networking and full Test-match rules are not implemented yet.
+- WicketKeeperProfile and WicketKeeperController provide basic keeper tracking, takes and stumping-opportunity events.
+- RunningBetweenWickets coordinates crease-to-crease runs, accelerated runner movement and run-out windows.
+- UmpireRulesEngine and DeliveryScoringController provide a first-pass delivery decision and single-result scoring bridge.
+- MatchManager tracks toss choice, innings totals, final-innings chase targets, Test follow-on choice, declarations and a scheduled-overs draw limit.
+- DRS, complete MCC-law adjudication, run-out stump/crease sensor integration, player animation, presentation, networking, and a calibrated Test session/over-rate system remain outstanding.
 
 ## Phase 1 setup
 1. Create MatchRules_T20, MatchRules_ODI and MatchRules_Test assets from Create > World Cricket > Match Rules.
@@ -59,10 +63,11 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 3. Add MatchManager to a scene object and assign rules and pitch assets.
 4. Add PitchWearMap to the pitch root; configure its local bounds to cover the playable strip.
 5. Add CricketBallController and a Rigidbody/SphereCollider to the ball. Assign the pitch collider, profile, wear map and MatchManager.
-6. Call InitializeMatch(), StartFirstInnings() and BeginDelivery() to enter the delivery loop.
-7. Add BowlingDeliveryProfile assets from Create > World Cricket > Bowling > Delivery Profile. Put BowlingController on the bowler, assign a release Transform and batter reference, then call Deliver(ball, line, length).
-8. Add FieldingUnitProfile assets from Create > World Cricket > Fielding > Unit Profile. Add FielderController to fielders, optionally add a NavMeshAgent and bake a NavMesh. Call ReactToBall(ball) when a ball is struck.
-9. Add ShotBookProfile assets and a BattingController to the batter. The current shot API is code-driven; connect it to input and contact prediction before playtesting.
+6. Call InitializeMatch(), then SetTossDecision(tossWinnerTeamIndex, electToBat), then StartFirstInnings().
+7. Add DeliveryScoringController to a match object and assign MatchManager. Call Begin() before a delivery; add bat runs/extras and dismissal outcomes as gameplay resolves; call Complete(UmpireDecision) once the ball is dead. A DeadBall decision cancels the delivery without scoring.
+8. Add BowlingDeliveryProfile assets from Create > World Cricket > Bowling > Delivery Profile. Put BowlingController on the bowler, assign a release Transform and batter reference, then call Deliver(ball, line, length).
+9. Add FieldingUnitProfile assets from Create > World Cricket > Fielding > Unit Profile. Add FielderController to fielders, optionally add a NavMeshAgent and bake a NavMesh. Call ReactToBall(ball) when a ball is struck.
+10. Add ShotBookProfile assets and a BattingController to the batter. The current shot API is code-driven; connect it to input and contact prediction before playtesting.
 
 ## Known scope
-The repository still contains an older prototype bootstrap and legacy CricketMatch script. They are not yet wired to this new manager. Replace the prototype scene and migrate UI/gameplay flow in a controlled follow-up so there are no two competing match authorities. The gameplay scripts have not yet been compiled in a Unity Editor or device-tested. Bowling targets and fielder pursuit are initial gameplay approximations and require scene-scale calibration, animation integration and playtesting. The existing iOS unsigned workflow is for the legacy Godot project, not this Unity project.
+The repository still contains an older prototype bootstrap and legacy CricketMatch script. They are not yet wired to this new manager. Replace the prototype scene and migrate UI/gameplay flow in a controlled follow-up so there are no two competing match authorities. The new gameplay scripts have not yet been compiled in a Unity Editor or device-tested. Bowling targets, umpire checks, keeper reactions and fielder pursuit are initial gameplay approximations and require scene-scale calibration, animation integration and playtesting. Test match timing currently uses a scheduled legal-ball budget, not a complete over-rate, weather, interval or session stoppage simulation. The existing iOS unsigned workflow is for the legacy Godot project, not this Unity project.
