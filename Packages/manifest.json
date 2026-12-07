@@ -9,7 +9,8 @@
     "com.atteneder.gltfast": "6.7.1",
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.unity.modules.unitywebrequesttexture": "1.0.0",
-    "com.unity.modules.imageconversion": "1.0.0"
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.render-pipelines.universal": "14.0.12"
   },
   "scopedRegistries": [
     {
