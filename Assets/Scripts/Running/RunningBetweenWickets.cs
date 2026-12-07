@@ -12,6 +12,7 @@ namespace WorldCricket
         public sealed class Runner
         {
             public Transform player;
+            public CricketPlayerAnimator animator;
             [Min(0.5f)] public float speed = 5.5f;
             [Min(0f)] public float acceleration = 10f;
         }
@@ -68,6 +69,8 @@ namespace WorldCricket
                 RunsOnCurrentDelivery++;
                 striker.velocity = Vector3.zero;
                 nonStriker.velocity = Vector3.zero;
+                if (striker.animator != null) striker.animator.SetMovementSpeed(0f);
+                if (nonStriker.animator != null) nonStriker.animator.SetMovementSpeed(0f);
                 State = RunningState.Completed;
                 RunsCompleted?.Invoke(RunsOnCurrentDelivery);
                 RunCompleted?.Invoke();
@@ -85,6 +88,8 @@ namespace WorldCricket
                 running = false;
                 striker.velocity = Vector3.zero;
                 nonStriker.velocity = Vector3.zero;
+                if (striker.animator != null) striker.animator.SetMovementSpeed(0f);
+                if (nonStriker.animator != null) nonStriker.animator.SetMovementSpeed(0f);
                 State = RunningState.RunOut;
                 RunOut?.Invoke(runner);
             }
@@ -110,6 +115,7 @@ namespace WorldCricket
             {
                 runner.player.position += runner.velocity * Time.deltaTime;
             }
+            if (runner.animator != null) runner.animator.SetMovementSpeed(runner.velocity.magnitude);
         }
 
         private void SwapEnds()
@@ -127,6 +133,8 @@ namespace WorldCricket
             running = false;
             striker.velocity = Vector3.zero;
             nonStriker.velocity = Vector3.zero;
+            if (striker.animator != null) striker.animator.SetMovementSpeed(0f);
+            if (nonStriker.animator != null) nonStriker.animator.SetMovementSpeed(0f);
             State = RunningState.Idle;
         }
     }
