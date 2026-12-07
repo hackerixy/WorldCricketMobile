@@ -194,18 +194,32 @@ namespace WorldCricket
                 return true;
             }
 
-            if (IsTestTimeExpired())
-            {
-                RecordCurrentInnings();
-                CompleteMatchWithResult(-2); // Draw, distinct from a tied match (-1).
-                return true;
-            }
-
             if (IsInningsOver())
             {
                 RecordCurrentInnings();
-                SetState(MatchState.InningsComplete);
-                InningsCompleted?.Invoke(inningsNumber);
+                int maximumInnings = Mathf.Max(1, rules.inningsPerTeam) * 2;
+                if (inningsNumber >= maximumInnings)
+                {
+                    int result = TeamZeroTotal == TeamOneTotal ? -1 :
+                        TeamZeroTotal > TeamOneTotal ? 0 : 1;
+                    CompleteMatchWithResult(result);
+                }
+                else if (IsTestTimeExpired())
+                {
+                    CompleteMatchWithResult(-2); // Draw, distinct from a tied match (-1).
+                }
+                else
+                {
+                    SetState(MatchState.InningsComplete);
+                    InningsCompleted?.Invoke(inningsNumber);
+                }
+                return true;
+            }
+
+            if (IsTestTimeExpired())
+            {
+                RecordCurrentInnings();
+                CompleteMatchWithResult(-2);
                 return true;
             }
 
@@ -226,8 +240,8 @@ namespace WorldCricket
             }
 
             inningsNumber++;
-            battingTeamIndex = followOnEnforced && inningsNumber == 3 ?
-                1 - firstBattingTeamIndex :
+            battingTeamIndex = followOnEnforced && inningsNumber == 3 ? 1 - firstBattingTeamIndex :
+                followOnEnforced && inningsNumber == 4 ? firstBattingTeamIndex :
                 (inningsNumber - 1) % 2 == 0 ? firstBattingTeamIndex : 1 - firstBattingTeamIndex;
             ResetInningsScore();
             currentInningsRecorded = false;
