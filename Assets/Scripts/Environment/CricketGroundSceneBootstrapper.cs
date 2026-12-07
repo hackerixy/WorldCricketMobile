@@ -40,17 +40,14 @@ namespace WorldCricket
             }
 
             isLoading = true;
-            GltfImport importer = new GltfImport();
-            activeImport = importer;
+            GltfImport importer = null;
             try
             {
                 ProgressChanged?.Invoke(0f);
-                bool loaded = await importer.Load(sceneUrl);
-                if (!loaded)
-                {
-                    LoadCompleted?.Invoke(false, "glTFast could not load the cricket ground asset.");
-                    return false;
-                }
+                importer = await CricketGltfAssetCache.LoadAsync(
+                    sceneUrl, progress => ProgressChanged?.Invoke(progress));
+                activeImport = importer;
+                ProgressChanged?.Invoke(0.9f);
 
                 Transform parent = sceneRoot != null ? sceneRoot : transform;
                 bool instantiated = await importer.InstantiateMainSceneAsync(parent);
