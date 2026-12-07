@@ -23,13 +23,18 @@ namespace WorldCricket
                 return;
             }
             loader.LoadCompleted += OnLoadCompleted;
+            loader.ProgressChanged += OnProgressChanged;
             if (loader.HasLoaded) SetStatus("Training ground ready");
             else SetStatus("Downloading free cricket training ground…");
         }
 
         private void OnDestroy()
         {
-            if (loader != null) loader.LoadCompleted -= OnLoadCompleted;
+            if (loader != null)
+            {
+                loader.LoadCompleted -= OnLoadCompleted;
+                loader.ProgressChanged -= OnProgressChanged;
+            }
             if (retryButton != null) retryButton.onClick.RemoveListener(RetryLoad);
         }
 
@@ -38,6 +43,12 @@ namespace WorldCricket
             if (retryButton != null) retryButton.gameObject.SetActive(false);
             SetStatus("Retrying cricket ground download…");
             if (loader != null) await loader.LoadGroundAsync();
+        }
+
+        private void OnProgressChanged(float progress)
+        {
+            if (loader != null && !loader.HasLoaded)
+                SetStatus("Loading cricket ground… " + Mathf.RoundToInt(progress * 100f) + "%");
         }
 
         private void OnLoadCompleted(bool success, string message)
