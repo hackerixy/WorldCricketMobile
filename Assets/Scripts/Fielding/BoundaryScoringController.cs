@@ -22,7 +22,8 @@ namespace WorldCricket
             if (ball == null || scoring == null || !ball.TryRegisterBoundary()) return;
 
             int runs = ball.HasBouncedSinceBatImpact ? 4 : 6;
-            if (scoring.AddBatRuns(runs))
+            bool scored = ball.WasHitByBat ? scoring.AddBatRuns(runs) : scoring.AddExtras(runs);
+            if (scored)
             {
                 ball.Stop();
                 BoundaryAwarded?.Invoke(runs);
