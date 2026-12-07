@@ -163,6 +163,14 @@ namespace WorldCricket
 
         public void ResetRunning()
         {
+            if (running)
+            {
+                if (striker.player != null && strikerCrease != null)
+                    striker.player.position = strikerCrease.position;
+                if (nonStriker.player != null && nonStrikerCrease != null)
+                    nonStriker.player.position = nonStrikerCrease.position;
+                FacePlayersAtCreases();
+            }
             running = false;
             striker.velocity = Vector3.zero;
             nonStriker.velocity = Vector3.zero;
