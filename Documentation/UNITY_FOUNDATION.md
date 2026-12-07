@@ -43,8 +43,15 @@ These are targets, not guarantees. Measure on real devices with Xcode Instrument
 - Use texture atlases and ASTC compression for mobile delivery.
 - Profile shader variants and strip unused variants for release.
 
-## Architecture
-MatchRulesProfile and PitchProfile are ScriptableObject data assets. MatchManager owns match state and scoring. CricketBallController owns only the active ball Rigidbody simulation. PitchWearMap tracks localized landing wear. Batting, bowling, fielding, DRS, cameras and online authority remain separate modules.
+## ## Gameplay modules
+- MatchRulesProfile and PitchProfile are ScriptableObject data assets.
+- MatchManager owns match state, innings score and legal-ball progression.
+- CricketBallController owns the active ball Rigidbody simulation, aerodynamic forces and pitch response.
+- PitchWearMap tracks localized landing wear.
+- ShotBookProfile and BattingController resolve directional shot selection and timing.
+- BowlingDeliveryProfile and BowlingController resolve delivery style, line, length, release point and ball movement configuration.
+- FieldingUnitProfile and FielderController provide landing-point pursuit, catch attempts and ground-ball collection.
+- DRS, umpiring, running between wickets, keeper interactions, animation, presentation, networking and full Test-match rules are not implemented yet.
 
 ## Phase 1 setup
 1. Create MatchRules_T20, MatchRules_ODI and MatchRules_Test assets from Create > World Cricket > Match Rules.
@@ -52,7 +59,10 @@ MatchRulesProfile and PitchProfile are ScriptableObject data assets. MatchManage
 3. Add MatchManager to a scene object and assign rules and pitch assets.
 4. Add PitchWearMap to the pitch root; configure its local bounds to cover the playable strip.
 5. Add CricketBallController and a Rigidbody/SphereCollider to the ball. Assign the pitch collider, profile, wear map and MatchManager.
-6. Call InitializeMatch(), StartFirstInnings(), BeginDelivery(), Launch(...), then resolve the delivery after collision/gameplay systems determine the outcome.
+6. Call InitializeMatch(), StartFirstInnings() and BeginDelivery() to enter the delivery loop.
+7. Add BowlingDeliveryProfile assets from Create > World Cricket > Bowling > Delivery Profile. Put BowlingController on the bowler, assign a release Transform and batter reference, then call Deliver(ball, line, length).
+8. Add FieldingUnitProfile assets from Create > World Cricket > Fielding > Unit Profile. Add FielderController to fielders, optionally add a NavMeshAgent and bake a NavMesh. Call ReactToBall(ball) when a ball is struck.
+9. Add ShotBookProfile assets and a BattingController to the batter. The current shot API is code-driven; connect it to input and contact prediction before playtesting.
 
 ## Known scope
-The repository still contains an older prototype bootstrap and legacy CricketMatch script. They are not yet wired to this new manager. Replace the prototype scene and migrate UI/gameplay flow in a controlled follow-up so there are no two competing match authorities. The new code has not yet been compiled in a Unity Editor or device-tested.
+The repository still contains an older prototype bootstrap and legacy CricketMatch script. They are not yet wired to this new manager. Replace the prototype scene and migrate UI/gameplay flow in a controlled follow-up so there are no two competing match authorities. The gameplay scripts have not yet been compiled in a Unity Editor or device-tested. Bowling targets and fielder pursuit are initial gameplay approximations and require scene-scale calibration, animation integration and playtesting. The existing iOS unsigned workflow is for the legacy Godot project, not this Unity project.
