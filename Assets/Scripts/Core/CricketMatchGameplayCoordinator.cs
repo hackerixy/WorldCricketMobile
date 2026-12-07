@@ -118,7 +118,8 @@ namespace WorldCricket
 
         private void OnKeeperTake(CricketBallController ball)
         {
-            if (scoring != null) scoring.SetWicket(WicketKind.Caught);
+            if (ball != null && ball.WasHitByBat && scoring != null)
+                scoring.SetWicket(WicketKind.Caught);
             if (audioController != null) audioController.PlayCatch();
             if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Fielding);
         }
@@ -130,7 +131,8 @@ namespace WorldCricket
 
         private void OnCatch(FielderController fielder, CricketBallController ball)
         {
-            if (scoring != null) scoring.SetWicket(WicketKind.Caught);
+            if (ball != null && ball.WasHitByBat && scoring != null)
+                scoring.SetWicket(WicketKind.Caught);
             if (audioController != null) audioController.PlayCatch();
             if (cameraDirector != null) cameraDirector.SetMode(CricketCameraMode.Fielding);
         }
