@@ -53,6 +53,7 @@ namespace WorldCricket
             using (UnityWebRequest request = UnityWebRequest.Get(url))
             {
                 request.downloadHandler = new DownloadHandlerBuffer();
+                request.timeout = 45;
                 UnityWebRequestAsyncOperation operation = request.SendWebRequest();
                 while (!operation.isDone)
                 {
