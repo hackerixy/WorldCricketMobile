@@ -99,10 +99,22 @@ namespace WorldCricket
         public bool ResolveDelivery(DeliveryResult result)
         {
             if (state != MatchState.BallInPlay) return false;
-            runs += result.TotalRuns;
+            int previousCompletedOvers = legalBalls / 6;
+            int extras = Mathf.Max(0, result.extraRuns);
+            int deliveryRuns = Mathf.Max(0, result.batRuns) + extras;
 
-            if (result.kind == DeliveryKind.Wide) totalWides += 1 + Mathf.Max(0, result.extraRuns);
-            if (result.kind == DeliveryKind.NoBall) totalNoBalls += 1 + Mathf.Max(0, result.extraRuns);
+            if (result.kind == DeliveryKind.Wide)
+            {
+                deliveryRuns += 1;
+                totalWides += 1 + extras;
+            }
+            else if (result.kind == DeliveryKind.NoBall)
+            {
+                deliveryRuns += 1;
+                totalNoBalls += 1 + extras;
+            }
+
+            runs += deliveryRuns;
             if (result.wicket != WicketKind.None) wickets = Mathf.Min(rules.wicketsPerInnings, wickets + 1);
             if (result.IsLegal) legalBalls++;
 
@@ -116,7 +128,7 @@ namespace WorldCricket
                 return true;
             }
 
-            if (legalBalls > 0 && legalBalls % 6 == 0) RegisterOverCompleted();
+            if (legalBalls / 6 > previousCompletedOvers) RegisterOverCompleted();
             SetState(MatchState.DeliveryReady);
             return true;
         }
