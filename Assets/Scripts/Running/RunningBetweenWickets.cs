@@ -65,6 +65,16 @@ namespace WorldCricket
             ResetRunning();
         }
 
+        public void ResetPositionsToCreases()
+        {
+            if (striker.player != null && strikerCrease != null)
+                striker.player.position = strikerCrease.position;
+            if (nonStriker.player != null && nonStrikerCrease != null)
+                nonStriker.player.position = nonStrikerCrease.position;
+            FacePlayersAtCreases();
+            ResetRunning();
+        }
+
         public bool CallRun()
         {
             if (running || striker.player == null || nonStriker.player == null ||
