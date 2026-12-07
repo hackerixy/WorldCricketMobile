@@ -20,6 +20,7 @@ The project now includes URP **14.0.12** for Unity 2022.3.62f1. The editor scene
 - Main shadow distance 35 m with two cascades
 - Two additional per-object lights maximum
 - One directional stadium sun; bake static stadium lighting in production
+- Runtime quality tier uses reported GPU memory: low (0.78 scale/2x MSAA/18 m shadows), mid (0.9/2x/35 m), high (1.0/4x/50 m)
 - Avoid expensive full-screen post-processing on low-end devices
 These are initial settings, not device-profiled results.
 
@@ -32,7 +33,7 @@ These are initial settings, not device-profiled results.
 - Texture memory: 200–300 MB initial target
 - Total app memory: target under 900 MB on supported devices
 
-These are targets, not guarantees. Measure on real devices with Xcode Instruments, Unity Profiler and Memory Profiler.
+These are initial heuristics, not measured device results. Measure on real devices with Xcode Instruments, Unity Profiler and Memory Profiler.
 
 ## Free cricket environment integration
 - The Unity project installs glTFast 6.7.1 from OpenUPM for Unity 2022.3-compatible runtime glTF loading.
