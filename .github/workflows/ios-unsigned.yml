@@ -1,47 +1,50 @@
-name: Build iOS (unsigned)
+name: Build unsigned iOS IPA
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  build-ios:
-    name: Unity iOS build and unsigned IPA packaging
+  ios:
     runs-on: macos-14
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
-      - uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-iOS-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-iOS-
-      - name: Export Unity iOS Xcode project
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: iOS
-          buildName: WorldCricketMobile
-          buildsPath: build
-          buildMethod: WorldCricket.WorldCricketBuild.PerformBuild
-      - name: Build unsigned iOS app with Xcode
+      - name: Install Godot
+        run: |
+          brew install --cask godot
+          /Applications/Godot.app/Contents/MacOS/Godot --headless --version
+      - name: Install Godot 4.4.1 export templates
+        run: |
+          VERSION="4.4.1"
+          TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${VERSION}.stable"
+          mkdir -p "$TEMPLATE_DIR"
+          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          cp -R /tmp/godot-templates/templates/. "$TEMPLATE_DIR/"
+      - name: Validate and export Xcode project
         run: |
           set -euo pipefail
-          test -d build/iOS/Unity-iPhone.xcodeproj
-          xcodebuild -project build/iOS/Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release -sdk iphoneos -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
-          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Unity-iPhone.app"
-          test -d "$APP_PATH"
+          GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
+          "$GODOT" --headless --path . --editor --quit
+          mkdir -p build/ios
+          "$GODOT" --headless --path . --export-release "iOS" build/ios/WorldCricket.xcodeproj
+          test -f build/ios/WorldCricket.xcodeproj/project.pbxproj
+      - name: Build unsigned app and package IPA
+        run: |
+          set -euo pipefail
+          xcodebuild -project build/ios/WorldCricket.xcodeproj -scheme WorldCricket -configuration Release -sdk iphoneos -derivedDataPath build/derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          APP="$(find build/derived/Build/Products -maxdepth 4 -name '*.app' -type d | head -n 1)"
+          test -n "$APP"
           mkdir -p build/ipa/Payload
-          cp -R "$APP_PATH" build/ipa/Payload/
+          ditto "$APP" build/ipa/Payload/WorldCricket.app
           cd build/ipa
           /usr/bin/zip -qry ../WorldCricketMobile-unsigned.ipa Payload
+          test -s ../WorldCricketMobile-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: WorldCricketMobile-unsigned-IPA
-          path: |
-            build/WorldCricketMobile-unsigned.ipa
-            build/iOS
+          path: build/WorldCricketMobile-unsigned.ipa
           if-no-files-found: error
+          retention-days: 14

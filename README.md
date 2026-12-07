@@ -1,20 +1,20 @@
 # World Cricket Mobile
 
-Unity 3D mobile cricket prototype for iOS and Android.
+Mobile-first 3D cricket prototype built with Godot 4.4.1. The active game project is at the repository root. The earlier Unity prototype under `Assets/` is retained for reference and is no longer used by the iOS build workflow.
 
-## Current repository contents
-- Runtime-generated 3D practice pitch and ground
-- Touch/editor batting input, ball physics and basic score HUD
-- Innings scoring model with runs, wickets and overs
-- International team directory (20 national teams)
-- Match format settings (T20, ODI, Test), player profile model and local career-save model
-- Basic Unity test source and iOS Xcode export workflow
-
-## Open in Unity
-Use Unity 2022.3.62f1. Open the repository root in Unity Hub and press Play in an empty scene; `CricketGameBootstrap` automatically creates the prototype match scene at runtime.
+## Playable prototype
+- Procedurally generated 3D cricket ground, pitch, wickets, batter, bowler and fielders.
+- Two-over batting challenge with animated deliveries, timing-based shots, runs, wickets and innings completion.
+- Touch-friendly BOWL, HIT and NEW MATCH controls.
+- International team directory data is retained in the legacy prototype; team selection, licensed kits and real player assets are not yet integrated.
 
 ## iOS build
-The GitHub Actions workflow exports an unsigned Xcode project using a macOS runner. Configure `UNITY_LICENSE`, `UNITY_EMAIL`, and `UNITY_PASSWORD` repository secrets. The workflow artifact is an Xcode project, not a guaranteed installable IPA. Apple signing is not configured.
+GitHub Actions installs Godot 4.4.1 and matching export templates on macOS, exports an Xcode project, builds with signing disabled and packages an unsigned IPA artifact. Open **Actions → Build unsigned iOS IPA** and download `WorldCricketMobile-unsigned-IPA` after a successful run.
 
-## Honest development status
-This is an early playable prototype foundation, not a finished commercial cricket game. Real player/stadium art, animation, bowling controls, AI fielding, complete batting/bowling mechanics, commentary, sound, online matchmaking/multiplayer, tournaments, career UI, leaderboards, backend services, device testing and release optimization remain to be implemented. Team names are data only; no official licenses or likeness rights are included.
+An unsigned IPA cannot be installed directly on a normal iPhone. It needs signing with an Apple certificate or a compatible sideloading workflow.
+
+## Scope
+This is a playable early vertical slice, not a finished Real Cricket-scale game. Online multiplayer/backend, full bowling and fielding AI, player animations/models, team selection, tournaments, career mode, commentary/audio, licensed assets and device QA remain future work.
+
+## Local development
+Install Godot 4.4.1 and open this folder as a project. Main scene: `scenes/Main.tscn`.
