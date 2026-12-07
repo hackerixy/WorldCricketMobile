@@ -29,6 +29,7 @@ namespace WorldCricket
         [Min(0)] public int sessionsPerDay = 3;
         [Min(0)] public int oversPerSession = 30;
         public bool allowFollowOn = true;
+        [Min(0)] public int followOnLeadRuns = 200;
         public bool allowDeclarations = true;
 
         private void OnValidate()
