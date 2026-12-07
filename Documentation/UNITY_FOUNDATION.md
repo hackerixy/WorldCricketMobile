@@ -1,0 +1,58 @@
+# World Cricket Mobile — Unity Foundation
+
+## Engine baseline
+The repository currently targets **Unity 2022.3.62f1**. Keep this baseline until the project, render pipeline assets, package manifest and iOS build workflow are migrated and verified together. Do not change the editor version in isolation. A Unity 6 LTS migration should happen on a dedicated branch after compatibility testing.
+
+## iOS build profile
+- Platform: iOS
+- Scripting backend: IL2CPP
+- Architecture: ARM64
+- Graphics API: Metal only for release builds
+- Orientation: Landscape
+- Target frame rate: 60 FPS
+- Managed stripping: Medium initially; validate reflection and serialization before High
+- Development builds: profiler connection and script debugging only for internal builds
+
+## URP baseline
+Create the URP asset and renderer asset using the editor version actually installed:
+- SRP Batcher and GPU instancing enabled
+- MSAA 2x baseline; benchmark 4x on high-end devices
+- Render scale 0.85–1.0; evaluate dynamic resolution after profiling
+- One important real-time shadow caster; bake static stadium lighting
+- Reserve real-time lights for key floodlights
+- Avoid expensive full-screen post-processing on low-end devices
+
+## Performance budgets
+60 FPS means 16.67 ms per frame. Initial profiling targets:
+- CPU main thread: 5–8 ms
+- GPU: 7–10 ms
+- Physics: 1–2 ms
+- Gameplay scripts: 1–2 ms
+- Texture memory: 200–300 MB initial target
+- Total app memory: target under 900 MB on supported devices
+
+These are targets, not guarantees. Measure on real devices with Xcode Instruments, Unity Profiler and Memory Profiler.
+
+## Stadium and crowd rendering
+- Near-camera players: skinned meshes, high-quality materials, LOD0/LOD1.
+- Distant players and officials: reduced rigs and animation update rates.
+- Crowd: GPU-instanced crowd variants nearby; impostors/cards in distant tiers.
+- Stadium: static batching and baked lighting.
+- Grass: tiled material with detail normal/roughness; avoid thousands of independent grass objects.
+- Pitch: layered material plus spatial wear map.
+- Use texture atlases and ASTC compression for mobile delivery.
+- Profile shader variants and strip unused variants for release.
+
+## Architecture
+MatchRulesProfile and PitchProfile are ScriptableObject data assets. MatchManager owns match state and scoring. CricketBallController owns only the active ball Rigidbody simulation. PitchWearMap tracks localized landing wear. Batting, bowling, fielding, DRS, cameras and online authority remain separate modules.
+
+## Phase 1 setup
+1. Create MatchRules_T20, MatchRules_ODI and MatchRules_Test assets from Create > World Cricket > Match Rules.
+2. Create Green, HardFlat and DustyDry pitch assets from Create > World Cricket > Physics > Pitch Profile.
+3. Add MatchManager to a scene object and assign rules and pitch assets.
+4. Add PitchWearMap to the pitch root; configure its local bounds to cover the playable strip.
+5. Add CricketBallController and a Rigidbody/SphereCollider to the ball. Assign the pitch collider, profile, wear map and MatchManager.
+6. Call InitializeMatch(), StartFirstInnings(), BeginDelivery(), Launch(...), then resolve the delivery after collision/gameplay systems determine the outcome.
+
+## Known scope
+The repository still contains an older prototype bootstrap and legacy CricketMatch script. They are not yet wired to this new manager. Replace the prototype scene and migrate UI/gameplay flow in a controlled follow-up so there are no two competing match authorities. The new code has not yet been compiled in a Unity Editor or device-tested.
