@@ -170,11 +170,13 @@ namespace WorldCricket
             else if (result.kind == DeliveryKind.NoBall)
             {
                 deliveryRuns += 1;
-                totalNoBalls += 1 + extras;
+                totalNoBalls += 1;
             }
 
             runs += deliveryRuns;
-            if (IsDismissalValid(result.kind, result.wicket))
+            if (!IsDismissalValid(result.kind, result.wicket))
+                result.wicket = WicketKind.None;
+            if (result.wicket != WicketKind.None)
                 wickets = Mathf.Min(rules.wicketsPerInnings, wickets + 1);
             if (result.IsLegal)
             {
