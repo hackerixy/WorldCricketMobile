@@ -108,13 +108,33 @@ jobs:
           GAME_CI_ALLOW_DIRTY_BUILD: 'true'
         run: |
           set -euo pipefail
+          set +e
           game-ci build . \
             --target-platform iOS \
             --builds-path build \
             --build-name WorldCricketMobile \
             --build-method WorldCricket.Editor.WorldCricketBuild.PerformBuild \
             --unity-email "$UNITY_EMAIL" \
-            --unity-password "$UNITY_PASSWORD"
+            --unity-password "$UNITY_PASSWORD" 2>&1 | tee "$RUNNER_TEMP/gameci-ios-build.log"
+          gameci_status=${PIPESTATUS[0]}
+          set -e
+
+          XCODE_PROJECT="$(find build -maxdepth 8 -name 'Unity-iPhone.xcodeproj' -type d -print -quit)"
+          if [ -z "$XCODE_PROJECT" ] || [ ! -s "$XCODE_PROJECT/project.pbxproj" ]; then
+            echo "::error::Unity did not produce a complete Unity-iPhone.xcodeproj (GameCI exit=$gameci_status)."
+            find build -maxdepth 6 -print || true
+            exit 1
+          fi
+
+          echo "Validated Xcode project: $XCODE_PROJECT"
+          if [ "$gameci_status" -ne 0 ]; then
+            if grep -q "Build succeeded" "$RUNNER_TEMP/gameci-ios-build.log"; then
+              echo "::warning::GameCI CLI returned $gameci_status after Unity reported Build succeeded; the generated Xcode project passed filesystem validation, so continuing to the independent macOS Xcode build."
+            else
+              echo "::error::GameCI CLI failed and Unity did not report Build succeeded."
+              exit "$gameci_status"
+            fi
+          fi
 
       - name: Upload generated Xcode project
         uses: actions/upload-artifact@v4
