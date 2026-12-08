@@ -582,7 +582,7 @@ namespace WorldCricket.Editor
         private static void EnsureFolder(string folder)
         {
             if (string.IsNullOrWhiteSpace(folder)) return;
-            string[] segments = folder.Replace('\\\\', '/').Split('/');
+            string[] segments = folder.Replace('\\', '/').Split('/');
             string current = segments[0];
             for (int i = 1; i < segments.Length; i++)
             {
