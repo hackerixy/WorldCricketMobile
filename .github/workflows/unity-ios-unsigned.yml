@@ -57,20 +57,20 @@ jobs:
             "https://cdn.mint.gg/owned-artifacts/f8f6283957d5f734fdc84ab9ebd9c46961d15e2f64e1cfba06ff6e372af5b0e3" \
             -o Assets/Resources/CricketAssets/player.bytes
           mkdir -p Assets/Resources/CricketAudio
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://sfxmint.com/dl/stadium-crowd-03.mp3" \
+          curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 90 --max-time 180 \
+            "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a9/360703_eguobyte_large-crowd-medium-distance-stereo.wav/360703_eguobyte_large-crowd-medium-distance-stereo.wav.mp3" \
             -o Assets/Resources/CricketAudio/crowd_loop.mp3
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://sfxmint.com/dl/stadium-crowd-02.mp3" \
+          curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 90 --max-time 180 \
+            "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5f/211146_unfa_another-crowd.flac/211146_unfa_another-crowd.flac.mp3" \
             -o Assets/Resources/CricketAudio/crowd_cheer.mp3
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://sfxmint.com/dl/stadium-crowd-05.mp3" \
+          curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 90 --max-time 180 \
+            "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/94/F1-Race-Crowd-Applause-Air-Horns.wav/F1-Race-Crowd-Applause-Air-Horns.wav.mp3" \
             -o Assets/Resources/CricketAudio/crowd_applause.mp3
-          curl -fL --retry 3 --retry-delay 2 \
+          curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 90 --max-time 180 \
             "https://sfxmint.com/dl/wooden-baseball-bat-hit-01.mp3" \
             -o Assets/Resources/CricketAudio/bat_hit.mp3
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://sfxmint.com/dl/impact-bounce-09.mp3" \
+          curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 90 --max-time 180 \
+            "https://sfxmint.com/dl/impact-bounce-08.mp3" \
             -o Assets/Resources/CricketAudio/ball_bounce.mp3
           for sound in Assets/Resources/CricketAudio/*.mp3; do test -s "$sound"; done
           for asset in Assets/Resources/CricketAssets/*.bytes; do
