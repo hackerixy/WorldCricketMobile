@@ -28,14 +28,14 @@ namespace WorldCricket
             float renderScale;
             int msaa;
             float shadowDistance;
-            ShadowResolution shadowResolution;
+            UnityEngine.ShadowResolution shadowResolution;
 
             if (graphicsMemoryMb <= 2048)
             {
                 renderScale = 0.78f;
                 msaa = 2;
                 shadowDistance = 18f;
-                shadowResolution = ShadowResolution.Low;
+                shadowResolution = UnityEngine.ShadowResolution.Low;
             }
             else if (graphicsMemoryMb <= 4096)
             {
