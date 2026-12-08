@@ -1,0 +1,17 @@
+Cricket audio sources and licenses
+
+crowd_loop.mp3
+"360703 eguobyte large-crowd-medium-distance-stereo" — CC0 1.0, via Wikimedia Commons.
+https://commons.wikimedia.org/
+
+crowd_cheer.mp3
+"211146 unfa another-crowd" — CC0 1.0, via Wikimedia Commons.
+https://commons.wikimedia.org/
+
+crowd_applause.mp3
+"F1-Race-Crowd-Applause-Air-Horns" by WebbFilmsUK — CC BY 4.0, via Wikimedia Commons.
+https://commons.wikimedia.org/
+
+bat_hit.mp3 and ball_bounce.mp3
+SFXMint sound effects, CC0 1.0 as stated on their respective sound pages.
+https://sfxmint.com/
