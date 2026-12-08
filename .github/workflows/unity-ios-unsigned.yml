@@ -179,15 +179,15 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             build
 
-          APP_PATH="$DERIVED_DATA/Build/Products/Release-iphoneos/Unity-iPhone.app"
+          APP_PATH="$DERIVED_DATA/Build/Products/Release-iphoneos/WorldCricketMobile.app"
           if [ ! -d "$APP_PATH" ]; then
-            echo "::error::Xcode build completed without the expected Unity-iPhone.app."
+            echo "::error::Xcode build completed without the expected WorldCricketMobile.app."
             find "$DERIVED_DATA/Build/Products" -maxdepth 4 -print || true
             exit 1
           fi
 
           mkdir -p ipa/Payload
-          ditto "$APP_PATH" ipa/Payload/Unity-iPhone.app
+          ditto "$APP_PATH" ipa/Payload/WorldCricketMobile.app
           cd ipa
           /usr/bin/zip -qry "$GITHUB_WORKSPACE/WorldCricketMobile-Unity-unsigned.ipa" Payload
 
