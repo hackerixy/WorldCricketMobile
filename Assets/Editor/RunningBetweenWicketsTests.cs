@@ -24,8 +24,12 @@ namespace WorldCricket.EditorTests
             nonStrikerCreaseObject.transform.position = nonStrikerStart;
 
             RunningBetweenWickets running = systems.AddComponent<RunningBetweenWickets>();
-            SetField(running, "striker", new RunningBetweenWickets.Runner { player = strikerObject.transform });
-            SetField(running, "nonStriker", new RunningBetweenWickets.Runner { player = nonStrikerObject.transform });
+            var initialStriker = new RunningBetweenWickets.Runner { player = strikerObject.transform };
+            var initialNonStriker = new RunningBetweenWickets.Runner { player = nonStrikerObject.transform };
+            SetField(running, "striker", initialStriker);
+            SetField(running, "nonStriker", initialNonStriker);
+            SetField(running, "startingStriker", initialStriker);
+            SetField(running, "startingNonStriker", initialNonStriker);
             SetField(running, "strikerCrease", strikerCreaseObject.transform);
             SetField(running, "nonStrikerCrease", nonStrikerCreaseObject.transform);
             systems.SetActive(true);
