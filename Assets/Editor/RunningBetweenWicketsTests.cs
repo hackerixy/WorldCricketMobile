@@ -10,6 +10,7 @@ namespace WorldCricket.EditorTests
         public void CompletedRunSwapsBatterRolesButKeepsPhysicalCreasesFixed()
         {
             GameObject systems = new GameObject("Running Test Systems");
+            systems.SetActive(false);
             GameObject strikerObject = new GameObject("Striker");
             GameObject nonStrikerObject = new GameObject("NonStriker");
             GameObject strikerCreaseObject = new GameObject("Striker Crease");
@@ -27,7 +28,7 @@ namespace WorldCricket.EditorTests
             SetField(running, "nonStriker", new RunningBetweenWickets.Runner { player = nonStrikerObject.transform });
             SetField(running, "strikerCrease", strikerCreaseObject.transform);
             SetField(running, "nonStrikerCrease", nonStrikerCreaseObject.transform);
-            running.SendMessage("Awake");
+            systems.SetActive(true);
 
             Assert.IsTrue(running.CallRun());
             strikerObject.transform.position = nonStrikerStart;
@@ -57,6 +58,7 @@ namespace WorldCricket.EditorTests
         public void RunnerShortOfCreaseWhenStumpsBreakIsRunOut()
         {
             GameObject systems = new GameObject("Run Out Test Systems");
+            systems.SetActive(false);
             GameObject strikerObject = new GameObject("Striker");
             GameObject nonStrikerObject = new GameObject("NonStriker");
             GameObject strikerCreaseObject = new GameObject("Striker Crease");
@@ -72,7 +74,7 @@ namespace WorldCricket.EditorTests
             SetField(running, "nonStriker", new RunningBetweenWickets.Runner { player = nonStrikerObject.transform });
             SetField(running, "strikerCrease", strikerCreaseObject.transform);
             SetField(running, "nonStrikerCrease", nonStrikerCreaseObject.transform);
-            running.SendMessage("Awake");
+            systems.SetActive(true);
 
             Transform dismissed = null;
             running.RunOut += runner => dismissed = runner;
