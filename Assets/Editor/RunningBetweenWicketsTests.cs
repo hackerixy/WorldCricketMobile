@@ -37,7 +37,7 @@ namespace WorldCricket.EditorTests
             Assert.IsTrue(running.CallRun());
             strikerObject.transform.position = nonStrikerStart;
             nonStrikerObject.transform.position = strikerStart;
-            running.SendMessage("Update");
+            InvokeUpdate(running);
 
             Assert.AreSame(nonStrikerObject.transform, running.CurrentStriker);
             Assert.AreSame(strikerObject.transform, running.CurrentNonStriker);
@@ -93,6 +93,14 @@ namespace WorldCricket.EditorTests
             Object.DestroyImmediate(nonStrikerObject);
             Object.DestroyImmediate(strikerCreaseObject);
             Object.DestroyImmediate(nonStrikerCreaseObject);
+        }
+
+        private static void InvokeUpdate(RunningBetweenWickets running)
+        {
+            MethodInfo update = typeof(RunningBetweenWickets).GetMethod(
+                "Update", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(update, "RunningBetweenWickets.Update was not found.");
+            update.Invoke(running, null);
         }
 
         private static void SetField(object target, string fieldName, object value)
