@@ -72,7 +72,7 @@ jobs:
           curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 90 --max-time 180 \
             "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/94/F1-Race-Crowd-Applause-Air-Horns.wav/F1-Race-Crowd-Applause-Air-Horns.wav.mp3" \
             -o Assets/Resources/CricketAudio/crowd_applause.mp3
-          if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --max-time 60 \
+          if ! curl -fL --connect-timeout 10 --max-time 20 \
             "https://sfxmint.com/dl/wooden-baseball-bat-hit-01.mp3" \
             -o Assets/Resources/CricketAudio/bat_hit.mp3; then
             echo "::warning::Optional bat-hit sound is unavailable from SFXMint; the game will use silence for this effect."
