@@ -72,13 +72,21 @@ jobs:
           curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 90 --max-time 180 \
             "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/94/F1-Race-Crowd-Applause-Air-Horns.wav/F1-Race-Crowd-Applause-Air-Horns.wav.mp3" \
             -o Assets/Resources/CricketAudio/crowd_applause.mp3
-          curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 90 --max-time 180 \
+          if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --max-time 60 \
             "https://sfxmint.com/dl/wooden-baseball-bat-hit-01.mp3" \
-            -o Assets/Resources/CricketAudio/bat_hit.mp3
-          curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 90 --max-time 180 \
+            -o Assets/Resources/CricketAudio/bat_hit.mp3; then
+            echo "::warning::Optional bat-hit sound is unavailable from SFXMint; the game will use silence for this effect."
+            rm -f Assets/Resources/CricketAudio/bat_hit.mp3
+          fi
+          if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --max-time 60 \
             "https://sfxmint.com/dl/impact-bounce-08.mp3" \
-            -o Assets/Resources/CricketAudio/ball_bounce.mp3
-          for sound in Assets/Resources/CricketAudio/*.mp3; do test -s "$sound"; done
+            -o Assets/Resources/CricketAudio/ball_bounce.mp3; then
+            echo "::warning::Optional ball-bounce sound is unavailable from SFXMint; the game will use silence for this effect."
+            rm -f Assets/Resources/CricketAudio/ball_bounce.mp3
+          fi
+          for sound in crowd_loop crowd_cheer crowd_applause; do
+            test -s "Assets/Resources/CricketAudio/$sound.mp3"
+          done
 
       - name: Run Unity edit-mode regression tests
         env:
