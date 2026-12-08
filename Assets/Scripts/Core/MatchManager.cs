@@ -214,9 +214,9 @@ namespace WorldCricket
                 int maximumInnings = Mathf.Max(1, rules.inningsPerTeam) * 2;
                 if (inningsNumber >= maximumInnings)
                 {
-                    int result = TeamZeroTotal == TeamOneTotal ? -1 :
+                    int matchOutcome = TeamZeroTotal == TeamOneTotal ? -1 :
                         TeamZeroTotal > TeamOneTotal ? 0 : 1;
-                    CompleteMatchWithResult(result);
+                    CompleteMatchWithResult(matchOutcome);
                 }
                 else if (IsTestTimeExpired())
                 {
