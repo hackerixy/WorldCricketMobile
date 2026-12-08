@@ -659,7 +659,7 @@ namespace WorldCricket.Editor
             labelRect.offsetMax = Vector2.zero;
             Text text = labelObject.GetComponent<Text>();
             text.text = label;
-            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = fontSize;
             text.fontStyle = FontStyle.Bold;
             text.alignment = TextAnchor.MiddleCenter;
