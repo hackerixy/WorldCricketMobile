@@ -626,7 +626,7 @@ namespace WorldCricket.Editor
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             Text text = textObject.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = Color.white;
