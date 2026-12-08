@@ -42,14 +42,14 @@ namespace WorldCricket
                 renderScale = 0.9f;
                 msaa = 2;
                 shadowDistance = 35f;
-                shadowResolution = ShadowResolution.Medium;
+                shadowResolution = UnityEngine.ShadowResolution.Medium;
             }
             else
             {
                 renderScale = 1f;
                 msaa = 4;
                 shadowDistance = 50f;
-                shadowResolution = ShadowResolution.High;
+                shadowResolution = UnityEngine.ShadowResolution.High;
             }
 
             QualitySettings.shadowDistance = shadowDistance;
