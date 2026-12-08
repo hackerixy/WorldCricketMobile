@@ -20,6 +20,11 @@ namespace WorldCricket
 
         public BowlingDeliveryProfile Profile { get { return profile; } }
 
+        public void SetBatterReference(Transform batter)
+        {
+            if (batter != null) batterReference = batter;
+        }
+
         public bool Deliver(
             CricketBallController ball,
             BowlingLine line,
