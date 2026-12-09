@@ -41,6 +41,7 @@ namespace WorldCricket.Editor
 
             GameObject groundRoot = new GameObject("CC0 Cricket Ground and Players");
             groundRoot.AddComponent<CricketGroundSceneBootstrapper>();
+            groundRoot.AddComponent<CricketStadiumPresentation>();
             groundRoot.AddComponent<CricketStaticCharacterShowcase>();
             MobilePerformanceBootstrap performance = groundRoot.AddComponent<MobilePerformanceBootstrap>();
             SetReference(performance, "pipelineAsset", urpAsset);
