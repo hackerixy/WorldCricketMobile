@@ -30,12 +30,14 @@ jobs:
           test -n "$UNITY_EMAIL" || { echo "::error::Missing UNITY_EMAIL Actions secret"; exit 1; }
           test -n "$UNITY_PASSWORD" || { echo "::error::Missing UNITY_PASSWORD Actions secret"; exit 1; }
 
-      - name: Install current GameCI CLI
+      - name: Install pinned GameCI CLI
         shell: bash
         run: |
           set -euo pipefail
+          export GAME_CI_VERSION=v0.1.48
           curl -fsSL https://raw.githubusercontent.com/game-ci/cli/main/install.sh | sh
           echo "$HOME/.game-ci/bin" >> "$GITHUB_PATH"
+          "$HOME/.game-ci/bin/game-ci" --help >/dev/null
 
       - name: Install supplied cricket model bundle
         shell: bash
