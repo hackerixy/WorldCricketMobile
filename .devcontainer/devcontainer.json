@@ -2,10 +2,16 @@
   "name": "Unity Personal License Desktop",
   "image": "lscr.io/linuxserver/webtop:ubuntu-xfce",
   "overrideCommand": false,
-  "forwardPorts": [3000],
+  "forwardPorts": [
+    3000,
+    3001
+  ],
   "portsAttributes": {
     "3000": {
-      "label": "Remote Linux Desktop",
+      "label": "Remote Linux Desktop HTTP"
+    },
+    "3001": {
+      "label": "Remote Linux Desktop HTTPS",
       "onAutoForward": "openBrowser"
     }
   },
