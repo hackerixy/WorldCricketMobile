@@ -327,7 +327,7 @@ namespace WorldCricket.Editor
             SetReference(practiceFlow, "batterReference", batterRoot.transform);
             SetReference(practiceFlow, "bowlButton", bowlButton);
             SetReference(practiceFlow, "runButton", runButton);
-            SetReference(practiceFlow, "statusText", practiceStatus);
+            SetReference(practiceFlow, "statusText", practiceStatus);\n            SetBool(practiceFlow, "startOnAwake", false);
 
             Button t20Button = CreateButton(canvasObject.transform, "T20 Mode",
                 "T20", Vector2.zero, Vector2.zero, new Vector2(24f, -24f), new Vector2(120f, 58f), 22);
@@ -356,7 +356,7 @@ namespace WorldCricket.Editor
             SetReference(modeSelection, "t20Button", t20Button);
             SetReference(modeSelection, "odiButton", odiButton);
             SetReference(modeSelection, "testButton", testButton);
-            SetReference(modeSelection, "declareButton", declareButton);
+            SetReference(modeSelection, "declareButton", declareButton);\n\n            CricketFrontEndFlow frontEnd = canvasObject.AddComponent<CricketFrontEndFlow>();\n            SetReference(frontEnd, "modeSelection", modeSelection);\n            SetReference(frontEnd, "practiceFlow", practiceFlow);\n            SetReference(frontEnd, "root", canvas.GetComponent<RectTransform>());
 
             Button groundedButton = CreateButton(canvasObject.transform, "Grounded Shot",
                 "DRIVE", Vector2.zero, Vector2.zero, new Vector2(24f, 24f), new Vector2(120f, 58f), 20);
