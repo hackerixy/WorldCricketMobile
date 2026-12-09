@@ -21,5 +21,10 @@
     "TZ": "Etc/UTC",
     "TITLE": "Unity License Activation"
   },
-  "remoteUser": "root"
+  "remoteUser": "root",
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {
+      "version": "latest"
+    }
+  }
 }
