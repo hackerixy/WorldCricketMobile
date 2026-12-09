@@ -13,7 +13,7 @@ namespace WorldCricket
         private readonly string[] teams = { "INDIA", "AUSTRALIA", "ENGLAND", "PAKISTAN", "NEW ZEALAND", "SOUTH AFRICA" };
         private readonly string[] roles = { "WK", "BAT", "BAT", "BAT", "AR", "AR", "BOWL", "BOWL", "BOWL", "BOWL", "BOWL" };
         private readonly string[] names = { "A. Keeper", "R. Sharma", "V. Kohli", "S. Iyer", "H. Pandya", "R. Jadeja", "J. Bumrah", "M. Shami", "K. Yadav", "M. Siraj", "A. Singh" };
-        private readonly List<Button> lineupButtons = new List<Button>();
+        private readonly List<Button> lineupButtons = new List<Button>();\n        private readonly List<GameObject> gameplayUi = new List<GameObject>();
         private readonly bool[] selected = { true, true, true, true, true, true, true, true, true, true, true };
         private GameObject titlePanel, modePanel, teamPanel, squadPanel;
         private Text subtitle;
