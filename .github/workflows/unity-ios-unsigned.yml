@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - realism-art-pipeline
 
 permissions:
   contents: read
