@@ -25,10 +25,12 @@ jobs:
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
         run: |
           set -euo pipefail
           test -n "$UNITY_EMAIL" || { echo "::error::Missing UNITY_EMAIL Actions secret"; exit 1; }
           test -n "$UNITY_PASSWORD" || { echo "::error::Missing UNITY_PASSWORD Actions secret"; exit 1; }
+          test -n "$UNITY_LICENSE" || { echo "::error::Missing UNITY_LICENSE Actions secret. Add the contents of your activated Unity Personal .ulf file in Settings > Secrets and variables > Actions."; exit 1; }
 
       - name: Install pinned GameCI CLI
         shell: bash
@@ -114,6 +116,7 @@ jobs:
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
         run: |
           set -euo pipefail
           game-ci test . --docker --test-platforms editmode \
@@ -124,6 +127,7 @@ jobs:
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           GAME_CI_ALLOW_DIRTY_BUILD: 'true'
         run: |
           set -euo pipefail
