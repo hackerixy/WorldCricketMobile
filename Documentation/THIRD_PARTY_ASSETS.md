@@ -12,6 +12,15 @@ The Unity project uses the following free asset sources. Keep this file with the
 - Starter scene facts: approximately 20 m × 20 m footprint; it is an illustrative club training ground, not a regulation full-size international oval.
 - The asset is loaded at runtime by CricketGroundSceneBootstrapper through glTFast. It is not bundled in this repository.
 
+## HD Cricket Ground and Pavilion pack — 3DAssets.dev
+
+- Pack page: https://3dassets.dev/packs/cricket-ground-and-pavilion
+- Starter-scene GLB: https://cdn.3dassets.dev/assets/31359/v1/model.glb
+- Licence: CC0 1.0 Universal; commercial use and redistribution permitted, no attribution required.
+- Pack: 51 individually reusable GLBs, 10.8 MB total, 631,484 triangles across the pack. The assembled club-training starter scene is reported at approximately 316k triangles.
+- Build integration: the iOS workflow downloads the starter-scene GLB into `Assets/Resources/CricketAssets/hd_club_ground.bytes`, validates its GLB header and declared file length, and Unity loads this bundled resource before attempting a network download. The original supplied `ground.bytes` remains untouched.
+- Scope: this is a detailed club training environment with pavilion, scorer balcony, nets, equipment and groundskeeping props; it is not a regulation international stadium or a rigged player pack.
+
 ## Cricket Stadium — Mint
 
 - Asset page: https://mint.gg/free-3d-models/cricket-stadium
