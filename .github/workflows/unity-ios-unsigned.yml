@@ -66,6 +66,22 @@ jobs:
             fi
           done
           echo "Validated ${#expected[@]} supplied cricket GLB models."
+          # Bundle the larger CC0 club-ground scene so the first launch does not need a network download.
+          mkdir -p Assets/Resources/CricketAssets
+          curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 120 --max-time 240 \
+            "https://cdn.3dassets.dev/assets/31359/v1/model.glb" \
+            -o Assets/Resources/CricketAssets/hd_club_ground.bytes
+          python3 - <<'PY'
+          import os, struct
+          path = "Assets/Resources/CricketAssets/hd_club_ground.bytes"
+          data = open(path, "rb").read()
+          if len(data) < 20 or data[:4] != b"glTF":
+              raise SystemExit("Downloaded CC0 club ground is not a valid GLB")
+          declared = struct.unpack_from("<I", data, 8)[0]
+          if declared != len(data):
+              raise SystemExit(f"GLB length mismatch: declared={declared}, actual={len(data)}")
+          print(f"Bundled CC0 cricket club-ground scene: {len(data):,} bytes")
+          PY
           mkdir -p Assets/Resources/CricketAudio
           curl -fL --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 90 --max-time 180 \
             "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a9/360703_eguobyte_large-crowd-medium-distance-stereo.wav/360703_eguobyte_large-crowd-medium-distance-stereo.wav.mp3" \
