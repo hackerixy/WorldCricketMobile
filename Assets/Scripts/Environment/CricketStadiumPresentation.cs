@@ -139,7 +139,7 @@ namespace WorldCricket
         {
             Mesh mesh = new Mesh { name = objectName + " Mesh" };
             Vector3[] vertices = new Vector3[(segments + 1) * 4];
-            int[] triangles = new int[segments * 6];
+            int[] triangles = new int[segments * 24];
             for (int i = 0; i <= segments; i++)
             {
                 float a = i * Mathf.PI * 2f / segments;
@@ -151,9 +151,17 @@ namespace WorldCricket
                 vertices[v + 2] = new Vector3(c * innerX, y + height, s * innerZ);
                 vertices[v + 3] = new Vector3(c * outerX, y + height, s * outerZ);
                 if (i == segments) continue;
-                int t = i * 6;
-                triangles[t] = v; triangles[t + 1] = v + 1; triangles[t + 2] = v + 2;
-                triangles[t + 3] = v + 1; triangles[t + 4] = v + 3; triangles[t + 5] = v + 2;
+                int n = v + 4;
+                int t = i * 24;
+                // Horizontal tread, outer riser, inner riser and underside.
+                triangles[t] = v + 2; triangles[t + 1] = v + 3; triangles[t + 2] = n + 2;
+                triangles[t + 3] = v + 3; triangles[t + 4] = n + 3; triangles[t + 5] = n + 2;
+                triangles[t + 6] = v + 1; triangles[t + 7] = n + 1; triangles[t + 8] = v + 3;
+                triangles[t + 9] = n + 1; triangles[t + 10] = n + 3; triangles[t + 11] = v + 3;
+                triangles[t + 12] = v; triangles[t + 13] = v + 2; triangles[t + 14] = n;
+                triangles[t + 15] = n; triangles[t + 16] = v + 2; triangles[t + 17] = n + 2;
+                triangles[t + 18] = v; triangles[t + 19] = n; triangles[t + 20] = v + 1;
+                triangles[t + 21] = v + 1; triangles[t + 22] = n; triangles[t + 23] = n + 1;
             }
             mesh.vertices = vertices;
             mesh.triangles = triangles;
