@@ -20,7 +20,7 @@ namespace WorldCricket
         [SerializeField] private Button bowlButton;
         [SerializeField] private Button runButton;
         [SerializeField] private Text statusText;
-        [SerializeField, Min(2f)] private float maximumDeliverySeconds = 9f;
+        [SerializeField, Min(2f)] private float maximumDeliverySeconds = 9f;\n        [SerializeField] private bool startOnAwake = true;
 
         private bool deliveryActive;
         private bool firstBounceRecorded;
