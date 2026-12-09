@@ -8,7 +8,8 @@ namespace WorldCricket
     public sealed class CricketPitchPresentation : MonoBehaviour
     {
         [SerializeField] private float pitchWidth = 3.05f;
-        [SerializeField] private float pitchLength = 20.12f;
+        [SerializeField] private float pitchLength = 12.2f;
+        [SerializeField] private float pitchCenterZ = 2.9f;
         [SerializeField] private float boundaryX = 61f;
         [SerializeField] private float boundaryZ = 46f;
         [SerializeField] private int ropeSegments = 160;
@@ -31,27 +32,27 @@ namespace WorldCricket
 
             GameObject root = new GameObject("Generated Pitch Presentation");
             root.transform.SetParent(transform, false);
-            CreateCube(root.transform, "Central Prepared Pitch", new Vector3(0f, -0.025f, 0f),
+            CreateCube(root.transform, "Central Prepared Pitch", new Vector3(0f, -0.025f, pitchCenterZ),
                 new Vector3(pitchWidth, 0.035f, pitchLength), prepared);
-            CreateCube(root.transform, "Central Worn Strip", new Vector3(0f, -0.003f, 0f),
+            CreateCube(root.transform, "Central Worn Strip", new Vector3(0f, -0.003f, pitchCenterZ),
                 new Vector3(pitchWidth * 0.72f, 0.012f, pitchLength * 0.88f), worn);
 
             float half = pitchLength * 0.5f;
             float creaseOffset = 1.22f;
-            CreateCrease(root.transform, "Striker Popping Crease", -half + creaseOffset, white);
-            CreateCrease(root.transform, "Bowler Popping Crease", half - creaseOffset, white);
-            CreateCube(root.transform, "Striker Return Crease Left", new Vector3(-pitchWidth * 0.5f + 0.08f, 0.012f, -half + creaseOffset + 0.52f),
+            CreateCrease(root.transform, "Striker Popping Crease", pitchCenterZ - half + creaseOffset, white);
+            CreateCrease(root.transform, "Bowler Popping Crease", pitchCenterZ + half - creaseOffset, white);
+            CreateCube(root.transform, "Striker Return Crease Left", new Vector3(-pitchWidth * 0.5f + 0.08f, 0.012f, pitchCenterZ - half + creaseOffset + 0.52f),
                 new Vector3(0.035f, 0.018f, 1.04f), white);
-            CreateCube(root.transform, "Striker Return Crease Right", new Vector3(pitchWidth * 0.5f - 0.08f, 0.012f, -half + creaseOffset + 0.52f),
+            CreateCube(root.transform, "Striker Return Crease Right", new Vector3(pitchWidth * 0.5f - 0.08f, 0.012f, pitchCenterZ - half + creaseOffset + 0.52f),
                 new Vector3(0.035f, 0.018f, 1.04f), white);
-            CreateCube(root.transform, "Bowler Return Crease Left", new Vector3(-pitchWidth * 0.5f + 0.08f, 0.012f, half - creaseOffset - 0.52f),
+            CreateCube(root.transform, "Bowler Return Crease Left", new Vector3(-pitchWidth * 0.5f + 0.08f, 0.012f, pitchCenterZ + half - creaseOffset - 0.52f),
                 new Vector3(0.035f, 0.018f, 1.04f), white);
-            CreateCube(root.transform, "Bowler Return Crease Right", new Vector3(pitchWidth * 0.5f - 0.08f, 0.012f, half - creaseOffset - 0.52f),
+            CreateCube(root.transform, "Bowler Return Crease Right", new Vector3(pitchWidth * 0.5f - 0.08f, 0.012f, pitchCenterZ + half - creaseOffset - 0.52f),
                 new Vector3(0.035f, 0.018f, 1.04f), white);
 
             CreateBoundaryRope(root.transform, rope);
-            CreateWicketGuides(root.transform, white, -half + 0.45f, "Striker");
-            CreateWicketGuides(root.transform, white, half - 0.45f, "Bowler");
+            CreateWicketGuides(root.transform, white, pitchCenterZ - half + 0.45f, "Striker");
+            CreateWicketGuides(root.transform, white, pitchCenterZ + half - 0.45f, "Bowler");
         }
 
         private void CreateCrease(Transform root, string name, float z, Material material)
