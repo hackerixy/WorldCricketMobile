@@ -1,0 +1,19 @@
+{
+  "name": "Unity Personal License Desktop",
+  "image": "lscr.io/linuxserver/webtop:ubuntu-xfce",
+  "overrideCommand": false,
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Remote Linux Desktop",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "containerEnv": {
+    "PUID": "1000",
+    "PGID": "1000",
+    "TZ": "Etc/UTC",
+    "TITLE": "Unity License Activation"
+  },
+  "remoteUser": "root"
+}
